@@ -54,12 +54,14 @@ Starting in Web Console 1.6.237, the EC2 browser client and its embedded modules
 are attributed from the locked AWS SDK v3 npm inputs and the packaged Webpack
 module inventory. The retired AWS SDK v2 files are absent from that build.
 
-The published runtime composition is `incomplete`. The frozen noVNC bundle
-still lacks complete embedded-module version/license metadata; Bootswatch and
-Lato upstream identity or font-license evidence is also incomplete. Generated
-module attribution, shared addon app-tree ownership and fixed Sass inputs retain
-their stated limitations. Publication and passing checks do not close these
-coverage gaps or constitute a whole-feature/role acceptance result.
+The published runtime composition remains `incomplete`. Supplemental source
+review establishes the modified noVNC 0.5.1 core, Cosmo 3.3.1 and Lato 1.104
+with SIL OFL; it does not rewrite historical release assets. The noVNC embedded
+module composition, Lato vulnerability-index coverage, generated module
+attribution, shared addon app-tree ownership and fixed Sass inputs remain open.
+See [browser advisory checks](browser-advisories.md) for artifact-bound lookup,
+raw matches and explicit nonzero full-coverage acceptance. Publication and
+passing checks do not constitute a whole-feature/role acceptance result.
 
 ## Ruby / Onigmo
 

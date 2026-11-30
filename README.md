@@ -175,6 +175,15 @@ separate evidence. Do not infer full resource/role/hardware coverage from a
 successful build. See [SECURITY.md](SECURITY.md) and [ORIGIN.md](ORIGIN.md)
 for security boundaries and provenance.
 
+## Browser dependency coverage
+
+[Browser advisory checks](docs/security/browser-advisories.md) bind the exact static
+archive and every delivered file to the runtime SBOM. The supplemental scanner
+queries npm and reviewed vendor upstream identities, retains raw findings, and
+rejects missing mappings, changed fingerprints and incomplete responses.
+Use `--require-complete` when full coverage is required; unresolved inventory or
+lookup gaps return a nonzero result. A zero finding count is not full coverage.
+
 ## License and attribution
 
 The inherited project uses [Apache License 2.0](LICENSE), with attribution in
