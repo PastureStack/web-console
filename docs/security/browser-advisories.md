@@ -30,6 +30,12 @@ Add `--require-complete` to reject incomplete coverage with exit code 2.
 Other failures return 1. A failed execution must not be combined with an older
 coverage report as a fresh success. Use a new output directory for each run.
 
+The candidate producer workflow runs this lookup against its actual archive and
+runtime BOM and retains the report directory with the candidate artifact.
+Network or response failures stop that step. Retaining a report is not full
+coverage acceptance: the explicit gaps and raw matches remain review inputs,
+and the Server's existing release finding gate remains independent.
+
 The [reviewed vendor map](browser-vendor-advisory-map.json) binds related upstream
 queries to existing local source hashes. It does not invent npm packages for
 modified CSS, fonts, a Git-only plugin or a historical concatenated bundle.
