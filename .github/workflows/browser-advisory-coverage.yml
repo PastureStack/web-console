@@ -1,0 +1,24 @@
+name: Browser advisory coverage
+
+on:
+  pull_request:
+    paths:
+      - 'scripts/scan-browser-advisories.py'
+      - 'scripts/test-browser-advisories.py'
+      - 'docs/security/browser-vendor-*.json'
+      - '.github/workflows/browser-advisory-coverage.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  coverage-controls:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Test archive binding, unknown coverage and query failures
+        run: python3 scripts/test-browser-advisories.py

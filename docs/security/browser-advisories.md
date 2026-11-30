@@ -1,0 +1,85 @@
+# Browser dependency advisory coverage
+
+The browser artifact, source inventory, vulnerability lookup and applicability
+review are separate results. No successful build or zero-finding report closes
+unknown inputs. These checks supplement the Server's Trivy gate; they do not
+replace that gate or apply the operating-system VEX to browser code.
+
+## Run against an immutable release
+
+Download the original archive and runtime BOM from the same Web Console release
+and verify their published checksums. Then run with Python 3.10 or later:
+
+```sh
+python scripts/test-browser-advisories.py
+python scripts/scan-browser-advisories.py \
+  --sbom web-console-runtime.cdx.json \
+  --archive web-console.tar.gz \
+  --identities docs/security/browser-vendor-advisory-map.json \
+  --output browser-advisory-report
+```
+
+The script verifies the archive SHA-256 and exact delivered file set/hashes,
+checks every non-npm vendor fingerprint, queries OSV, follows pagination, and
+retains requests, responses and complete advisory documents. Unknown mappings,
+changed source fingerprints, missing results and network errors fail. Successful
+report generation alone does not mean acceptance: read `fullCoverage`, gaps and
+raw findings in `coverage.json`.
+
+Add `--require-complete` to reject incomplete coverage with exit code 2.
+Other failures return 1. A failed execution must not be combined with an older
+coverage report as a fresh success. Use a new output directory for each run.
+
+The [reviewed vendor map](browser-vendor-advisory-map.json) binds related upstream
+queries to existing local source hashes. It does not invent npm packages for
+modified CSS, fonts, a Git-only plugin or a historical concatenated bundle.
+Source changes require a new review and fingerprint; do not simply copy a new
+hash to make the check pass. [Source evidence](browser-vendor-provenance.json)
+records the upstream comparisons and six font name tables.
+
+## Current qualified scope
+
+Web Console 1.6.246's original archive SHA-256 is
+`43fbf48ac556d9f798aed6d8f132c4f1fd5f906c561efd7d4dbd4a4ac2576eec`;
+runtime BOM SHA-256 is
+`c15801e3fc224a1e574f0661f9c0bd3baa6a0821259b013102b6eacc4d6eec2e`.
+The 2026-11-30 supplemental run verified all 126 delivered files and answered
+99 queries: 94 runtime npm identities, four related upstream npm identities,
+and one exact Git commit. All raw findings remain in the report.
+
+| Vendor source | Established identity / lookup | Remaining boundary |
+| --- | --- | --- |
+| Bootstrap 3 layout | Modified 3.4.1 CSS; related bootstrap 3.4.1 lookup | Package findings concern JavaScript; review delivered code separately |
+| Bootswatch Cosmo | Modified 3.3.1 Sass; integrity-verified upstream npm archive | Local Sass adaptations are not the entire upstream package |
+| Lucide outlines | lucide-static 1.25.0 source manifest; upstream npm lookup | Generated font also includes first-party artwork |
+| PositionCalculator | 1.1.2, exact upstream dist file, Git commit query | OSV does not attest exhaustive repository indexing |
+| noVNC | Modified 0.5.1 core; related upstream advisory lookup | Embedded-module BOM/license composition remains incomplete; KVM acceptance remains separate |
+| Lato | All six fonts identify 1.104 and SIL OFL | Automated vulnerability-index coverage is unknown |
+
+The generator now records the established noVNC, Cosmo and Lato identities for
+future artifacts. Published historical BOMs remain immutable; this supplemental
+report enriches their provenance instead of rewriting release assets.
+
+The run returned three related-upstream advisory matches:
+[CVE-2025-1647](https://github.com/advisories/GHSA-q58r-hwc8-rm9j),
+[CVE-2024-6485](https://github.com/advisories/GHSA-vxmc-5x29-h64v), and
+[CVE-2017-18635](https://github.com/advisories/GHSA-49rv-g7w5-m8xx).
+The first two concern Bootstrap 3 JavaScript, while this console retains only
+Bootstrap 3 presentation rules and uses Bootstrap 5.3.8 JavaScript. The noVNC
+advisory affects the upstream UI/status consumers that are not part of this
+bundle; the local VM component uses an escaped Ember status binding. These are
+scoped applicability conclusions, not patched package versions or a blanket
+exception for future JavaScript changes. Preserve the raw matches and check
+the exact delivered module/source evidence before reusing a disposition.
+
+## Open inventory work
+
+Full coverage remains **incomplete**. Besides the vendor boundaries above,
+the original producer still uses fixed reviewed Sass inputs rather than a
+compiler import trace, retains a generated/first-party Webpack sentinel, and
+conservatively attributes shared addon app-tree modules to multiple owners.
+These require producer instrumentation and new artifact evidence. They are not
+closed by a fresh advisory query or by changing a composition flag to complete.
+
+No runtime JavaScript, styles, login/session behavior, API authorization or
+service image is changed by these lookup tools and provenance corrections.

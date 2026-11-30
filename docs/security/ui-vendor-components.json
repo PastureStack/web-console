@@ -114,8 +114,10 @@
       "files": {
         "vendor/novnc.js": "536fcf482b2c30d9368d4cb5aaf0b049200fc7a5c51817d34d53e47dbe0b8ca4"
       },
-      "provenance": "vendor/novnc.js contains original noVNC core and incorporated-project notices. Exact upstream release is not recorded; snapshot version is the reviewed source-set SHA-256.",
-      "coverage": "Frozen noVNC exact upstream version and embedded-module license composition are not established."
+      "provenance": "The 11 embedded core files are derived from noVNC v0.5.1 (fc00821eba469641c6c94706726c3d78e46460a2). Nine match after boundary trimming; util.js log redaction and webutil.js newline handling are the two reviewed differences. See docs/security/browser-vendor-provenance.json.",
+      "coverage": "The upstream core release is identified, but separate embedded-module identities and license composition remain incomplete; related-upstream advisory lookup is not an installed npm-package identity.",
+      "version": "0.5.1-pasturestack-snapshot",
+      "modified": true
     },
     {
       "id": "lato",
@@ -138,8 +140,10 @@
         "vendor/lato/lato-v11-latin-regular.woff": "b82e3c01c34620fb5a610244cc773ad46b4b7197be81116ba22ee869a600f6d4",
         "vendor/lato/lato-v11-latin-regular.woff2": "47a3e3b64cffe3ff820ebe554ac4df940da5ed469eaddbbc13bdd3b0b1eb4479"
       },
-      "provenance": "ember-cli-build.js copies these six lato-v11-latin font files. The directory LICENSE.txt is Apache-2.0; it does not establish the upstream font license or exact release.",
-      "coverage": "Lato upstream release and font-specific license are not established by the repository notice; no upstream version, PURL or license is inferred."
+      "provenance": "All six shipped WOFF/WOFF2 name tables identify Version 1.104; Western+Polish opensource and the SIL OFL license URL. Official Lato FONTLOG/OFL confirm the font family license. The inherited directory Apache notice does not apply to the font bytes. See docs/security/browser-vendor-provenance.json.",
+      "coverage": "Version and font license are established, but no supported automated vulnerability-index identity is established for the font bytes.",
+      "version": "1.104",
+      "license": "OFL-1.1"
     },
     {
       "id": "icons",
@@ -207,8 +211,8 @@
         "vendor/bootswatch-cosmo/_variables.scss": "6f03839260520dcbe187c5f054e27b5d39429c245c29a7aa8734e4cfeb8146ae",
         "vendor/bootswatch-cosmo/_variables.scss.diff": "5922c67eff999982c0dbd39d01b3c5735d7c67f8f22107a8ecd7452adab8ae11"
       },
-      "provenance": "Retained vendor/bootswatch-cosmo Sass and MIT notice identify Thomas Park; exact upstream version is not recorded, so the source-set snapshot identifies this local Sass adaptation.",
-      "coverage": "Bootswatch Cosmo exact upstream version is not recorded."
+      "provenance": "Both Cosmo Sass headers and integrity-verified bootswatch@3.3.1 identify the upstream base. Retained diffs, color/font changes and Dart Sass adaptations make this a modified presentation component. See docs/security/browser-vendor-provenance.json.",
+      "version": "3.3.1-pasturestack-snapshot"
     }
   ]
 }

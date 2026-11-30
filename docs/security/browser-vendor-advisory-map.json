@@ -1,0 +1,106 @@
+{
+  "schemaVersion": 1,
+  "description": "Reviewed supplemental upstream advisory identities. Bound to exact existing vendor source-set hashes; never replace original runtime package identities.",
+  "components": [
+    {
+      "ref": "vendor:bootstrap3-layout",
+      "sourceSetSha256": "4d494c826eb184f6f1089977bbcc7ad7eb3336e370e3dec3d4bef51ef10a8225",
+      "upstreamVersion": "3.4.1",
+      "scope": "Modified presentation CSS/Sass only; Bootstrap 3 JavaScript is not shipped. Package lookup is related-upstream evidence, not proof that all package files are installed.",
+      "upstreamEvidence": [
+        "https://github.com/twbs/bootstrap/tree/v3.4.1",
+        "vendor/runtime-licenses/bootstrap3-layout-compat/UPSTREAM.md"
+      ],
+      "query": {
+        "package": {
+          "name": "bootstrap",
+          "ecosystem": "npm"
+        },
+        "version": "3.4.1"
+      },
+      "kind": "related-upstream-npm"
+    },
+    {
+      "ref": "vendor:bootswatch-cosmo",
+      "sourceSetSha256": "1b3e5e3e815690d807d7ffc95de7c4f991317080daa61390192a4b826cc72653",
+      "upstreamVersion": "3.3.1",
+      "scope": "Modified Cosmo Sass. Both upstream Sass headers and the integrity-verified npm release identify 3.3.1; local Dart Sass/color/font changes are retained.",
+      "upstreamEvidence": [
+        "https://registry.npmjs.org/bootswatch/3.3.1",
+        "https://registry.npmjs.org/bootswatch/-/bootswatch-3.3.1.tgz"
+      ],
+      "query": {
+        "package": {
+          "name": "bootswatch",
+          "ecosystem": "npm"
+        },
+        "version": "3.3.1"
+      },
+      "kind": "related-upstream-npm"
+    },
+    {
+      "ref": "vendor:icons",
+      "sourceSetSha256": "46496dc42bf1905ff3d6b651f41613a1e8682f29e41909c0ae53b130f6c80cfd",
+      "upstreamVersion": "1.25.0",
+      "scope": "Lucide outlines in a locally generated font plus first-party project mark; not the whole unmodified lucide-static distribution.",
+      "upstreamEvidence": [
+        "https://registry.npmjs.org/lucide-static/1.25.0",
+        "vendor/icons/source-manifest.json",
+        "vendor/icons/PROVENANCE.md"
+      ],
+      "query": {
+        "package": {
+          "name": "lucide-static",
+          "ecosystem": "npm"
+        },
+        "version": "1.25.0"
+      },
+      "kind": "related-upstream-npm"
+    },
+    {
+      "ref": "vendor:position-calculator",
+      "sourceSetSha256": "6150c4da88d6ae99c750462474c582585ddfd1f4c3a652fc13effb7c8e084d2a",
+      "upstreamVersion": "1.1.2",
+      "scope": "Exact LF-normalized upstream dist/position-calculator.js at dist/1.1.2. Do not map to the unrelated npm position-calculator package.",
+      "upstreamEvidence": [
+        "https://github.com/tlindig/position-calculator/tree/d9a6b427af2e91de3e306536bf63a3398f2c4a6e",
+        "https://raw.githubusercontent.com/tlindig/position-calculator/d9a6b427af2e91de3e306536bf63a3398f2c4a6e/dist/position-calculator.js"
+      ],
+      "query": {
+        "commit": "d9a6b427af2e91de3e306536bf63a3398f2c4a6e"
+      },
+      "kind": "upstream-git",
+      "remainingGap": "The Git query was answered; OSV does not attest exhaustive advisory indexing for this repository."
+    },
+    {
+      "ref": "vendor:novnc",
+      "sourceSetSha256": "41240ff304707acd1283f3867fedb2b3710b9632a06c6c0288e5d137dc5763ab",
+      "upstreamVersion": "0.5.1",
+      "scope": "Historical browser core derived from official v0.5.1: nine embedded files match after boundary trimming, util.js log redaction and webutil.js newline handling are the only two module diffs. Related npm advisory lookup does not assert an npm archive was installed.",
+      "upstreamEvidence": [
+        "https://github.com/novnc/noVNC/tree/fc00821eba469641c6c94706726c3d78e46460a2",
+        "https://github.com/novnc/noVNC/commit/6048299a138e078aed210f163111698c8c526a13"
+      ],
+      "query": {
+        "package": {
+          "name": "@novnc/novnc",
+          "ecosystem": "npm"
+        },
+        "version": "0.5.1"
+      },
+      "kind": "related-upstream-npm",
+      "remainingGap": "The old combined core still lacks separate embedded-module BOM identities/license composition. KVM runtime acceptance is deferred; package lookup does not close that gap."
+    },
+    {
+      "ref": "vendor:lato",
+      "sourceSetSha256": "7edb768c63b0bc2a59961f2e9163d7c8679baa2e8dda2e6543244e7307d2002e",
+      "upstreamVersion": "1.104",
+      "scope": "All six WOFF/WOFF2 name tables identify Lato 1.104 and SIL OFL. The inherited directory Apache notice does not establish the font license.",
+      "upstreamEvidence": [
+        "https://github.com/google/fonts/blob/main/ofl/lato/FONTLOG.txt",
+        "https://github.com/google/fonts/blob/main/ofl/lato/OFL.txt"
+      ],
+      "remainingGap": "No supported OSV/npm identity is established for the font bytes. Version/license provenance is identified; automated vulnerability-index coverage remains unknown."
+    }
+  ]
+}

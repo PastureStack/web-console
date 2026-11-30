@@ -1,0 +1,205 @@
+{
+  "schemaVersion": 1,
+  "checkedAt": "2026-11-30",
+  "noVncCommit": "fc00821eba469641c6c94706726c3d78e46460a2",
+  "noVncModules": [
+    {
+      "file": "include/util.js",
+      "url": "https://raw.githubusercontent.com/novnc/noVNC/v0.5.1/include/util.js",
+      "sha256": "41a27d8a9c4c4329644b79ff798211ccccca6d161e451e09d16de9b35e453695",
+      "exactTrimmedMatch": false,
+      "ratio": 0.9939
+    },
+    {
+      "file": "include/webutil.js",
+      "url": "https://raw.githubusercontent.com/novnc/noVNC/v0.5.1/include/webutil.js",
+      "sha256": "6c7f8cddc766c9999733fb6fa3f7d3fd3aa2291fd19cd685c0688d5ab0a7da9e",
+      "exactTrimmedMatch": false,
+      "ratio": 0.99371
+    },
+    {
+      "file": "include/websock.js",
+      "url": "https://raw.githubusercontent.com/novnc/noVNC/v0.5.1/include/websock.js",
+      "sha256": "1dbbcfd1c3b3585efe61577065e4a5909c93238d60ed83490eed4bd9bd011a02",
+      "exactTrimmedMatch": true,
+      "ratio": 1.0
+    },
+    {
+      "file": "include/des.js",
+      "url": "https://raw.githubusercontent.com/novnc/noVNC/v0.5.1/include/des.js",
+      "sha256": "1c2a94dd2c206828ac791b8d58c88a827dda5c85da64cd3d7ebd82936362a0dc",
+      "exactTrimmedMatch": true,
+      "ratio": 1.0
+    },
+    {
+      "file": "include/keysymdef.js",
+      "url": "https://raw.githubusercontent.com/novnc/noVNC/v0.5.1/include/keysymdef.js",
+      "sha256": "200297272eae8758cdedace9bc43d3845863b2f0f52c8c65daae4ab3a2ed1924",
+      "exactTrimmedMatch": true,
+      "ratio": 1.0
+    },
+    {
+      "file": "include/keyboard.js",
+      "url": "https://raw.githubusercontent.com/novnc/noVNC/v0.5.1/include/keyboard.js",
+      "sha256": "d2b58b9871974f051d596b62f685427ebf1ac1d134003a4cb8acb488ed66641c",
+      "exactTrimmedMatch": true,
+      "ratio": 1.0
+    },
+    {
+      "file": "include/input.js",
+      "url": "https://raw.githubusercontent.com/novnc/noVNC/v0.5.1/include/input.js",
+      "sha256": "b28711936c866b1286068d182fdd6b117a1548d601bc16c1f85681900ff2f8ef",
+      "exactTrimmedMatch": true,
+      "ratio": 1.0
+    },
+    {
+      "file": "include/display.js",
+      "url": "https://raw.githubusercontent.com/novnc/noVNC/v0.5.1/include/display.js",
+      "sha256": "58df2af0432aff5761f71a1c8b0342094d98aa72542b4391ae74dbb5e9febfe8",
+      "exactTrimmedMatch": true,
+      "ratio": 1.0
+    },
+    {
+      "file": "include/jsunzip.js",
+      "url": "https://raw.githubusercontent.com/novnc/noVNC/v0.5.1/include/jsunzip.js",
+      "sha256": "aff453e50dd7805c99299d0bb5c4dbf673489d394d314c2f3ab8ae17f1c35077",
+      "exactTrimmedMatch": true,
+      "ratio": 1.0
+    },
+    {
+      "file": "include/rfb.js",
+      "url": "https://raw.githubusercontent.com/novnc/noVNC/v0.5.1/include/rfb.js",
+      "sha256": "9e0f30aa6812a3686d7500487b1d3f8efdb80c27b5b3e90ad0e225a852afb669",
+      "exactTrimmedMatch": true,
+      "ratio": 1.0
+    },
+    {
+      "file": "include/keysym.js",
+      "url": "https://raw.githubusercontent.com/novnc/noVNC/v0.5.1/include/keysym.js",
+      "sha256": "5ae136460a477b5f00bcd49c46a2473725bf331f88bbbb1268ed9f1905f1c30e",
+      "exactTrimmedMatch": true,
+      "ratio": 1.0
+    }
+  ],
+  "position": {
+    "url": "https://raw.githubusercontent.com/tlindig/position-calculator/d9a6b427af2e91de3e306536bf63a3398f2c4a6e/dist/position-calculator.js",
+    "sha256": "234f0937605f6e75c49751395971a800304204ee7a32dacf8943a2daec3ab2d6",
+    "lfNormalizedEqual": true
+  },
+  "bootswatchArchive": {
+    "url": "https://registry.npmjs.org/bootswatch/-/bootswatch-3.3.1.tgz",
+    "sha256": "28ef61e897e0ee3663af0f121e37cabaec390f95c01da68cfc4e5202d6dbddd8",
+    "registrySha512Verified": true,
+    "sassHeaders": "Cosmo 3.3.1"
+  },
+  "latoEmbeddedMetadata": [
+    {
+      "file": "lato-v11-latin-300.woff",
+      "sha256": "49213f87be326978bd48a826ee78c2776116dacaf475cd2b9fbb804f77807495",
+      "fields": {
+        "1": [
+          "Lato Light"
+        ],
+        "5": [
+          "Version 1.104; Western+Polish opensource"
+        ],
+        "6": [
+          "Lato-Light"
+        ],
+        "14": [
+          "http://scripts.sil.org/OFL"
+        ]
+      }
+    },
+    {
+      "file": "lato-v11-latin-300.woff2",
+      "sha256": "49cdbdefa15fa3f220eaf225d2e769adbb8ae81800204b39959c79239f4f4fb3",
+      "fields": {
+        "1": [
+          "Lato Light"
+        ],
+        "5": [
+          "Version 1.104; Western+Polish opensource"
+        ],
+        "6": [
+          "Lato-Light"
+        ],
+        "14": [
+          "http://scripts.sil.org/OFL"
+        ]
+      }
+    },
+    {
+      "file": "lato-v11-latin-700.woff",
+      "sha256": "be2d2f18ba47452f1f31d75dc3abaa2c1e57c366825bebfcac55a554424faa5b",
+      "fields": {
+        "1": [
+          "Lato"
+        ],
+        "5": [
+          "Version 1.104; Western+Polish opensource"
+        ],
+        "6": [
+          "Lato-Bold"
+        ],
+        "14": [
+          "http://scripts.sil.org/OFL"
+        ]
+      }
+    },
+    {
+      "file": "lato-v11-latin-700.woff2",
+      "sha256": "63413259cbaefb160e5ade88d65669a85beb447007edb1eb6f58daeba865822e",
+      "fields": {
+        "1": [
+          "Lato"
+        ],
+        "5": [
+          "Version 1.104; Western+Polish opensource"
+        ],
+        "6": [
+          "Lato-Bold"
+        ],
+        "14": [
+          "http://scripts.sil.org/OFL"
+        ]
+      }
+    },
+    {
+      "file": "lato-v11-latin-regular.woff",
+      "sha256": "b82e3c01c34620fb5a610244cc773ad46b4b7197be81116ba22ee869a600f6d4",
+      "fields": {
+        "1": [
+          "Lato"
+        ],
+        "5": [
+          "Version 1.104; Western+Polish opensource"
+        ],
+        "6": [
+          "Lato-Regular"
+        ],
+        "14": [
+          "http://scripts.sil.org/OFL"
+        ]
+      }
+    },
+    {
+      "file": "lato-v11-latin-regular.woff2",
+      "sha256": "47a3e3b64cffe3ff820ebe554ac4df940da5ed469eaddbbc13bdd3b0b1eb4479",
+      "fields": {
+        "1": [
+          "Lato"
+        ],
+        "5": [
+          "Version 1.104; Western+Polish opensource"
+        ],
+        "6": [
+          "Lato-Regular"
+        ],
+        "14": [
+          "http://scripts.sil.org/OFL"
+        ]
+      }
+    }
+  ]
+}
