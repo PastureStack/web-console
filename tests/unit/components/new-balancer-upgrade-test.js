@@ -237,6 +237,32 @@ test('image upgrade follows the UI save chain without a PUT or rollback-source p
   destroyOwned(component);
 });
 
+test('custom config whitespace normalization does not submit an image-only metadata PUT', async function(assert) {
+  for (let text of ['\n# keep native custom configuration\n', '   ']) {
+    let fixture = setup();
+    fixture.existing.set('lbConfig.config', text);
+    fixture.persisted.lbConfig.config = text;
+    fixture.service.set('lbConfig.config', text.trim());
+    await fixture.save();
+    assert.deepEqual(fixture.requests.map((request) => request.method), ['POST'], 'normalization is not a metadata edit');
+    assert.equal(fixture.persisted.lbConfig.config, text, 'original persisted configuration bytes remain unchanged');
+    assert.equal(fixture.previous().imageUuid, OLD_IMAGE);
+    destroyOwned(fixture.component);
+  }
+});
+
+test('real custom config changes and explicit clearing still persist', async function(assert) {
+  for (let text of ['timeout connect 10s', '']) {
+    let fixture = setup();
+    fixture.existing.set('lbConfig.config', 'timeout connect 5s');
+    fixture.service.set('lbConfig.config', text);
+    await fixture.save();
+    assert.deepEqual(fixture.requests.map((request) => request.method), ['PUT', 'POST']);
+    assert.equal(fixture.requests[0].data.lbConfig.config, text);
+    destroyOwned(fixture.component);
+  }
+});
+
 test('real metadata edits PUT only the editable fields and retain complete LB settings', async function(assert) {
   let fixture = setup();
   let {component, service, requests} = fixture;

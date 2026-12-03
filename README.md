@@ -10,7 +10,7 @@ history, authorship, licenses, and dependency notices.
 
 ## Current component
 
-[Web Console **1.6.247**](https://github.com/PastureStack/web-console/releases/tag/1.6.247)
+[Web Console **1.6.248**](https://github.com/PastureStack/web-console/releases/tag/1.6.248)
 uses exact managed image versions and the packaged upgrade recommendation. A
 stale creation default cannot offer a downgrade or conceal a newer packaged
 release. Image-only submissions re-read the current service before persistence
@@ -23,7 +23,7 @@ The optional [Bridge **0.2.37**](https://github.com/PastureStack/web-console/rel
 keeps its existing wire contract. Deploy through the
 [Server guide](https://github.com/PastureStack/server#quick-start).
 
-See the [release note](docs/releases/web-console-1.6.247.md) for the affected
+See the [release note](docs/releases/web-console-1.6.248.md) for the affected
 native lifecycle and the focused test scope.
 
 ## Features and operator guides

@@ -11,6 +11,8 @@ REQUIRED = (
     'a service replaced while waiting cannot receive the old form target',
     'image target must match the recommendation rather than just a changed clone',
     'direct update URL cannot replace an unavailable or custom image',
+    'custom config whitespace normalization does not submit an image-only metadata PUT',
+    'real custom config changes and explicit clearing still persist',
 )
 
 

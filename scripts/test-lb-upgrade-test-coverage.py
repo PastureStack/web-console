@@ -12,7 +12,7 @@ class CoverageTest(unittest.TestCase):
         self.lines = ['ok %d Chrome - %s' % (n, name) for n, name in enumerate(m.REQUIRED, 1)]
 
     def test_all_required_cases_are_necessary(self):
-        self.assertEqual(m.verify('\n'.join(self.lines)), 7)
+        self.assertEqual(m.verify('\n'.join(self.lines)), 9)
         for n in range(len(self.lines)):
             with self.assertRaises(ValueError):
                 m.verify('\n'.join(self.lines[:n] + self.lines[n+1:]))

@@ -34,6 +34,13 @@ function comparableMetadata(key, value) {
     // absent and null representations both mean no custom configuration.
     if ( value.config == null ) {
       delete value.config;
+    } else if ( typeof value.config === 'string' ) {
+      // The shared form trims strings before saving. Leading/trailing config
+      // whitespace alone is not an edit and must not produce an image-only PUT.
+      value.config = value.config.trim();
+      if ( !value.config ) {
+        delete value.config;
+      }
     }
     // Ember materializes the inherited optional resource name as null on a
     // nested policy. It has no effect when absent/null, and must not turn an
