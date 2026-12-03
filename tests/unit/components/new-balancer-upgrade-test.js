@@ -263,6 +263,48 @@ test('real custom config changes and explicit clearing still persist', async fun
   }
 });
 
+test('non TLS nullable controls cannot create an image-only metadata write', async function(assert) {
+  let fixture = setup();
+  run(() => {
+    let rules = fixture.service.get('lbConfig.portRules').slice(0, 1);
+    fixture.existing.set('lbConfig', record({type: 'lbConfig', portRules: fixture.lbConfig.portRules.slice(0, 1)}));
+    fixture.service.set('lbConfig.portRules', A(rules));
+    fixture.service.set('lbConfig.needsCertificate', false);
+    fixture.service.set('lbConfig.defaultCertificateId', null);
+    fixture.service.set('lbConfig.certificateIds', []);
+    fixture.service.set('lbConfig.stickinessPolicy', null);
+  });
+  await fixture.save();
+  assert.deepEqual(fixture.requests.map((request) => request.method), ['POST']);
+  assert.deepEqual(fixture.callbacks, [true]);
+  destroyOwned(fixture.component);
+});
+
+test('existing non TLS certificate selections survive while removing TLS still clears them', async function(assert) {
+  for (let hadTls of [false, true]) {
+    let fixture = setup();
+    run(() => {
+      fixture.service.set('lbConfig.portRules', A(fixture.service.get('lbConfig.portRules').slice(0, 1)));
+      fixture.service.set('lbConfig.needsCertificate', false);
+      let config = fixture.existing.get('lbConfig');
+      config.set('needsCertificate', hadTls);
+      config.set('reservedKeys', config.get('reservedKeys').concat(['needsCertificate']));
+      if ( !hadTls ) { config.set('portRules', fixture.lbConfig.portRules.slice(0, 1)); }
+    });
+    await fixture.save();
+    if ( hadTls ) {
+      assert.deepEqual(fixture.requests.map((request) => request.method), ['PUT', 'POST']);
+      assert.strictEqual(fixture.requests[0].data.lbConfig.defaultCertificateId, null);
+      assert.deepEqual(fixture.requests[0].data.lbConfig.certificateIds, []);
+    } else {
+      assert.deepEqual(fixture.requests.map((request) => request.method), ['POST']);
+      assert.equal(fixture.service.get('lbConfig.defaultCertificateId'), '1c-default');
+      assert.deepEqual(fixture.service.get('lbConfig.certificateIds'), ['1c-extra']);
+    }
+    destroyOwned(fixture.component);
+  }
+});
+
 test('real metadata edits PUT only the editable fields and retain complete LB settings', async function(assert) {
   let fixture = setup();
   let {component, service, requests} = fixture;
