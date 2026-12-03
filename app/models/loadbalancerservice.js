@@ -4,6 +4,7 @@ import C from 'ui/utils/constants';
 import Util from 'ui/utils/util';
 import { parsePortSpec } from 'ui/utils/parse-port';
 import escapeHtml from 'ui/utils/escape-html';
+import { loadBalancerUpgradeImage } from 'ui/utils/load-balancer-image-upgrade';
 
 const esc = escapeHtml;
 
@@ -126,9 +127,9 @@ var LoadBalancerService = Service.extend({
   }.property('lbConfig.portRules.@each.{service,selector}', 'intl._locale'),
 
   imageUpgradeAvailable: function() {
-    let cur = (this.get('launchConfig.imageUuid')||'').replace(/^docker:/,'');
+    let cur = this.get('launchConfig.imageUuid');
     let available = this.get(`settings.${C.SETTING.BALANCER_IMAGE}`);
-    return cur.indexOf(available) === -1 && !!this.get('actionLinks.upgrade');
+    return !!loadBalancerUpgradeImage(cur, available) && !!this.get('actionLinks.upgrade');
   }.property('launchConfig.imageUuid',`settings.${C.SETTING.BALANCER_IMAGE}`,'actionLinks.upgrade'),
 });
 

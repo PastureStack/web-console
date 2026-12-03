@@ -3,6 +3,7 @@ import { service } from '@ember/service';
 import Route from '@ember/routing/route';
 import C from 'ui/utils/constants';
 import RequireCreatePermission from 'ui/mixins/require-create-permission';
+import { loadBalancerUpgradeImage } from 'ui/utils/load-balancer-image-upgrade';
 
 export default Route.extend(RequireCreatePermission, {
   settings: service(),
@@ -31,7 +32,15 @@ export default Route.extend(RequireCreatePermission, {
           service = hash.existingService.clone();
 
           if ( params.upgradeImage+'' === 'true' ) {
-            service.set('launchConfig.imageUuid', 'docker:' + this.get(`settings.${C.SETTING.BALANCER_IMAGE}`));
+            let target = loadBalancerUpgradeImage(service.get('launchConfig.imageUuid'), this.get(`settings.${C.SETTING.BALANCER_IMAGE}`));
+            if ( !target ) {
+              let error = new Error('Automatic load balancer image changes require a newer stable version from the same repository. Use an explicit image edit for custom images or digest pins.');
+              error.status = 409;
+              error.code = 'Conflict';
+              error.title = 'Load balancer image upgrade blocked';
+              throw error;
+            }
+            service.set('launchConfig.imageUuid', target);
           }
 
           hash.existing = hash.existingService;
