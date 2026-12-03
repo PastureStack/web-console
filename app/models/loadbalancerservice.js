@@ -127,9 +127,12 @@ var LoadBalancerService = Service.extend({
   }.property('lbConfig.portRules.@each.{service,selector}', 'intl._locale'),
 
   imageUpgradeCandidate: function() {
+    let recommended = this.get(`settings.${C.SETTING.BALANCER_UPGRADE_IMAGE}`) ||
+      this.get(`settings.${C.SETTING.BALANCER_IMAGE}`);
     return loadBalancerImageCandidate(this.get('launchConfig.imageUuid'),
-      this.get(`settings.${C.SETTING.BALANCER_IMAGE}`), this.get('actionLinks.upgrade'));
-  }.property('launchConfig.imageUuid',`settings.${C.SETTING.BALANCER_IMAGE}`,'actionLinks.upgrade'),
+      recommended, this.get('actionLinks.upgrade'));
+  }.property('launchConfig.imageUuid',`settings.${C.SETTING.BALANCER_IMAGE}`,
+    `settings.${C.SETTING.BALANCER_UPGRADE_IMAGE}`,'actionLinks.upgrade'),
 
   imageUpgradeAvailable: function() {
     return !!this.get('imageUpgradeCandidate');

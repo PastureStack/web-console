@@ -143,10 +143,18 @@ jobs:
               if [[ "$VALIDATION_SCOPE" = host-disk ]]; then
                 test_filter='Unit | Model | host'
               elif [[ "$VALIDATION_SCOPE" = lb-upgrade ]]; then
-                test_filter='new balancer'
+                python -B scripts/test-lb-upgrade-test-coverage.py
+                test_filter='/(new balancer|load balancer image|image reference)/i'
               fi
-              CHROME_BIN=$(command -v google-chrome) ./node_modules/.bin/ember test \
-                --ssl=false --host 127.0.0.1 --config-file testem.js --filter "$test_filter"
+              if [[ "$VALIDATION_SCOPE" = lb-upgrade ]]; then
+                CHROME_BIN=$(command -v google-chrome) ./node_modules/.bin/ember test \
+                  --ssl=false --host 127.0.0.1 --config-file testem.js --filter "$test_filter" \
+                  --reporter tap | tee "$RUNNER_TEMP/lb-upgrade-tests.tap"
+                python -B scripts/check-lb-upgrade-test-coverage.py "$RUNNER_TEMP/lb-upgrade-tests.tap"
+              else
+                CHROME_BIN=$(command -v google-chrome) ./node_modules/.bin/ember test \
+                  --ssl=false --host 127.0.0.1 --config-file testem.js --filter "$test_filter"
+              fi
             else
               bash scripts/ci
             fi
@@ -220,6 +228,7 @@ jobs:
             ${{ runner.temp }}/browser-webpack-modules.json
             ${{ runner.temp }}/browser-concat-stats.tar.gz
             ${{ runner.temp }}/browser-advisory-report/
+            ${{ runner.temp }}/lb-upgrade-tests.tap
           if-no-files-found: error
           retention-days: 30
           compression-level: 0

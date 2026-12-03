@@ -40,6 +40,7 @@ test('managed release candidate requires permission, a matching repository and n
   });
   assert.strictEqual(loadBalancerImageCandidate(old, next, false), null);
   assert.strictEqual(loadBalancerImageCandidate(next, next, true), null);
+  assert.strictEqual(loadBalancerImageCandidate(REPO + ':v0.9.36', next, true), null, 'the actual newer-to-older case is not an upgrade');
   assert.strictEqual(loadBalancerImageCandidate(REPO + ':v0.9.350', next, true), null, 'never downgrade a similar prefix');
   assert.ok(loadBalancerImageCandidate(REPO + ':v0.9.3', next, true), 'tag prefixes are not equal');
   assert.ok(loadBalancerImageCandidate(old, next + '@' + B, true), 'an explicit published digest target can be previewed');

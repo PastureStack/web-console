@@ -6,6 +6,7 @@ import Component from '@ember/component';
 import NewOrEdit from 'ui/mixins/new-or-edit';
 import C from 'ui/utils/constants';
 import { resolve } from 'rsvp';
+import { loadBalancerImageCandidate, sameImageReference } from 'ui/utils/image-reference';
 
 function serialized(value) {
   return value && typeof value.serialize === 'function' ? value.serialize() : value;
@@ -442,15 +443,30 @@ export default Component.extend(NewOrEdit, {
         secondaryLaunchConfigs: (service.get('secondaryLaunchConfigs') || []).map(serialized),
       };
 
+      let verifyImageTarget = () => {
+        if ( this.get('upgradeImage')+'' !== 'true' ) { return resolve(); }
+        // An open form is not ownership of the still-current service revision.
+        // Check the captured outbound payload, never replace it with a default.
+        return resolve().then(() => existing.reload()).then(() => {
+          let recommended = this.get(`settings.${C.SETTING.BALANCER_UPGRADE_IMAGE}`) ||
+            this.get(`settings.${C.SETTING.BALANCER_IMAGE}`);
+          let candidate = loadBalancerImageCandidate(existing.get('launchConfig.imageUuid'),
+            recommended, existing.get('actionLinks.upgrade'));
+          if ( !candidate || sameImageReference(strategy.launchConfig.imageUuid, candidate.to) !== true ) {
+            throw new Error(this.get('intl').t('servicePage.newBalancer.upgradeImageUnavailable'));
+          }
+        });
+      };
+
       // The native upgrade captures previous launch configs from persistence.
       // Saving the full edited clone first destroys that rollback source and
       // can also resend stale publicEndpoints. Only separately editable service
       // metadata uses PUT: ServiceUpgrade does not accept those fields.
-      return resolve().then(() => {
+      return verifyImageTarget().then(() => {
         if ( Object.keys(fields).length ) {
           return service.save({data: fields});
         }
-      }).then(() => service.waitForAction('upgrade')).then(() => {
+      }).then(() => service.waitForAction('upgrade')).then(verifyImageTarget).then(() => {
         return service.doAction('upgrade', {inServiceStrategy: strategy});
       }).then(() => service);
     }
