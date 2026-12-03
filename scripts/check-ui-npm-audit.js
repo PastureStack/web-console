@@ -181,7 +181,8 @@ function calculatedAdvisory(via, name, vulnerability, vulnerabilities, packages)
       return typeof declared[child] === 'string' && vulnerabilities[child].nodes.includes(target) && auditNodeMatches(packages, target, child);
     });
     return realEdge && vulnerabilities[child].via.some(item => official(item) &&
-      via.source === advisoryHash(name, advisoryHash(child, item.source)) &&
+      [advisoryHash(child, item.source), advisoryHash(child, advisoryHash(child, item.source))]
+        .some(childSource => via.source === advisoryHash(name, childSource)) &&
       via.title === `Depends on vulnerable versions of ${child}` && via.severity === item.severity &&
       canonical(via.cwe) === canonical(item.cwe) && canonical(via.cvss) === canonical(item.cvss));
   });
