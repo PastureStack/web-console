@@ -1,6 +1,6 @@
 {
   "name": "@pasturestack/web-console",
-  "version": "1.6.246",
+  "version": "1.6.247",
   "private": true,
   "description": "PastureStack browser console for the compatible control platform.",
   "repository": {
@@ -41,7 +41,7 @@
       "lodash": "$lodash"
     },
     "ember-cli-htmlbars": "7.0.1",
-    "engine.io": "6.6.10",
+    "engine.io": "6.6.13",
     "fast-uri": "3.1.9",
     "follow-redirects": "1.16.2",
     "@xmldom/xmldom": "0.9.12",
@@ -57,9 +57,11 @@
     "testem": "3.20.0",
     "tmp": "0.2.7",
     "uuid": "$uuid",
-    "websocket-driver": "0.7.5",
+    "websocket-driver": "0.8.3",
     "xmldom": "npm:@xmldom/xmldom@0.9.12",
-    "xmlhttprequest-ssl": "4.0.0"
+    "xmlhttprequest-ssl": "4.0.0",
+    "cross-spawn": "7.1.0",
+    "ws": "8.23.1"
   },
   "dependencies": {
     "sass": "1.103.1"

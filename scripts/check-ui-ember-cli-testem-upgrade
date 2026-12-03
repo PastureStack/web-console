@@ -41,8 +41,8 @@ else:
         "node_modules/testem": "3.20.0",
         "node_modules/socket.io": "4.8.3",
         "node_modules/socket.io-client": "4.8.3",
-        "node_modules/engine.io": "6.6.10",
-        "node_modules/ws": "8.21.1",
+        "node_modules/engine.io": "6.6.13",
+        "node_modules/ws": "8.23.1",
     }
     for path, version in expected.items():
         actual = packages.get(path, {}).get("version")
@@ -59,7 +59,7 @@ if failures:
     print(f"failure_count={failures}")
     sys.exit(1)
 
-print(f"UI_EMBER_CLI_TESTEM_UPGRADE_OK ember=7.2.0 ember-cli=7.2.0 testem=3.20.0 socket.io=4.8.3 ws=8.21.1 lockfile={lock_path} package_count={package_count}")
+print(f"UI_EMBER_CLI_TESTEM_UPGRADE_OK ember=7.2.0 ember-cli=7.2.0 testem=3.20.0 socket.io=4.8.3 ws=8.23.1 lockfile={lock_path} package_count={package_count}")
 print("The current runtime and CLI are locked together; deprecated transitive build add-ons remain separately inventoried and fail closed on drift.")
 print("failure_count=0")
 PY

@@ -6,6 +6,7 @@ import { module, test } from 'qunit';
 import Resource from 'ember-api-store/models/resource';
 import PortRule from 'ui/models/portrule';
 import NewBalancerComponent from 'ui/components/new-balancer/component';
+import C from 'ui/utils/constants';
 import inertRenderer from '../../helpers/inert-renderer';
 import { createOwned, destroyOwned } from '../../helpers/owned-subject';
 
@@ -47,7 +48,11 @@ function setup(extra = {}) {
     stickinessPolicy: {name: 'session', cookie: 'keep', mode: 'insert'},
   };
   let persisted = {launchConfig: structuredClone(oldConfig), secondaryLaunchConfigs: [structuredClone(secondary)], lbConfig: structuredClone(lbConfig)};
-  let existing = record({name: 'balancer', description: 'kept description', scale: 1, lbConfig: record(lbConfig)});
+  let existing = record({name: 'balancer', description: 'kept description', scale: 1, lbConfig: record(lbConfig),
+    launchConfig: record(structuredClone(oldConfig)),
+    actionLinks: {upgrade: '/services/1s-lb?action=upgrade'},
+    reload() { return resolve(this); },
+  });
   let previousLaunchConfig;
   let service = record({
     id: '1s-lb', type: 'loadBalancerService', name: 'balancer', description: 'kept description', scale: 1,
@@ -81,7 +86,7 @@ function setup(extra = {}) {
     component = createOwned(NewBalancerComponent, Object.assign({
       renderer: inertRenderer(),
       intl: EmberObject.create({t(key) { return key; }}),
-      settings: EmberObject.create(),
+      settings: EmberObject.create({[C.SETTING.BALANCER_IMAGE]: NEW_IMAGE.replace(/^docker:/, '')}),
       service, existing, editing: true, upgradeImage: 'true',
       upgradeOptions: {batchSize: 2, intervalMillis: 3500, startFirst: true},
       validateRules() { calls.push('validateRules'); this.set('ruleErrors', []); },
@@ -99,6 +104,64 @@ async function turn() {
     await resolve();
   }
 }
+
+test('stale image upgrade is rejected after the fresh service read', async function(assert) {
+  let fixture = setup();
+  fixture.existing.set('reload', () => {
+    fixture.existing.set('launchConfig.imageUuid', 'docker:ghcr.io/pasturestack/load-balancer-service:v0.9.37');
+    return resolve(fixture.existing);
+  });
+  fixture.component.set('send', () => {});
+  let result = await fixture.save();
+  assert.equal(result.error.message, 'servicePage.newBalancer.upgradeImageUnavailable');
+  assert.deepEqual(fixture.requests, [], 'no metadata PUT or upgrade POST');
+  assert.notOk(fixture.calls.includes('done'));
+  assert.deepEqual(fixture.callbacks, [false]);
+  assert.false(fixture.component.get('saving'));
+  destroyOwned(fixture.component);
+});
+
+test('a service replaced while waiting cannot receive the old form target', async function(assert) {
+  let fixture = setup();
+  let entered = defer();
+  let waiting = defer();
+  fixture.service.set('waitForAction', () => { entered.resolve(); return waiting.promise; });
+  fixture.component.set('send', () => {});
+  let operation = fixture.save();
+  await entered.promise;
+  fixture.existing.set('launchConfig.imageUuid', 'docker:ghcr.io/pasturestack/load-balancer-service:v0.9.37');
+  waiting.resolve();
+  let result = await operation;
+  assert.equal(result.error.message, 'servicePage.newBalancer.upgradeImageUnavailable');
+  assert.deepEqual(fixture.requests, [], 'the last preflight blocks a stale POST');
+  assert.deepEqual(fixture.callbacks, [false]);
+  assert.false(fixture.component.get('saving'));
+  destroyOwned(fixture.component);
+});
+
+test('image target must match the recommendation rather than just a changed clone', async function(assert) {
+  let fixture = setup();
+  fixture.service.set('launchConfig.imageUuid', 'docker:ghcr.io/pasturestack/load-balancer-service:v0.9.33');
+  fixture.component.set('send', () => {});
+  let result = await fixture.save();
+  assert.equal(result.error.message, 'servicePage.newBalancer.upgradeImageUnavailable');
+  assert.deepEqual(fixture.requests, []);
+  assert.deepEqual(fixture.callbacks, [false]);
+  destroyOwned(fixture.component);
+});
+
+test('failed fresh image read preserves the original error and releases saving', async function(assert) {
+  let fixture = setup();
+  let error = new Error('read failed');
+  fixture.existing.set('reload', () => reject(error));
+  fixture.component.set('send', () => {});
+  let result = await fixture.save();
+  assert.strictEqual(result.error, error);
+  assert.deepEqual(fixture.requests, []);
+  assert.deepEqual(fixture.callbacks, [false]);
+  assert.false(fixture.component.get('saving'));
+  destroyOwned(fixture.component);
+});
 
 for (let last of ['user', 'scale', 'scheduling']) {
   test(`label initialization preserves the original config until ${last} is ready`, function(assert) {

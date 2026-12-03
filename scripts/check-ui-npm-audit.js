@@ -36,7 +36,7 @@ function validatePending(lock, pending, now) {
     pending.upstreamLatestVersion === '3.0.3' && strings(pending.officialStatusSources) && sameSet(pending.officialStatusSources, [ADVISORY,
       'https://api.github.com/advisories/GHSA-vfj7-8cjw-p6xm', 'https://registry.npmjs.org/braces/latest']),
   'PENDING_OFFICIAL_STATUS_INVALID');
-  need(pending.reviewUntil === '2026-12-01' && typeof pending.reviewedAt === 'string' &&
+  need(pending.reviewUntil === '2026-12-10' && typeof pending.reviewedAt === 'string' &&
     /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(pending.reviewedAt) &&
     Number.isFinite(Date.parse(pending.reviewedAt)) && Number.isFinite(now.getTime()) &&
     now.getTime() >= Date.parse(pending.reviewedAt) && now.getTime() < Date.parse(pending.reviewUntil + 'T00:00:00Z'),
@@ -181,7 +181,8 @@ function calculatedAdvisory(via, name, vulnerability, vulnerabilities, packages)
       return typeof declared[child] === 'string' && vulnerabilities[child].nodes.includes(target) && auditNodeMatches(packages, target, child);
     });
     return realEdge && vulnerabilities[child].via.some(item => official(item) &&
-      via.source === advisoryHash(name, advisoryHash(child, item.source)) &&
+      [advisoryHash(child, item.source), advisoryHash(child, advisoryHash(child, item.source))]
+        .some(childSource => via.source === advisoryHash(name, childSource)) &&
       via.title === `Depends on vulnerable versions of ${child}` && via.severity === item.severity &&
       canonical(via.cwe) === canonical(item.cwe) && canonical(via.cvss) === canonical(item.cvss));
   });

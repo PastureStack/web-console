@@ -1564,7 +1564,7 @@ expectPackageJsonVersion("uuid", "14.0.2");
 expectVersion("testem", "3.20.0");
 expectVersion("socket.io", "4.8.3");
 expectVersion("socket.io-client", "4.8.3");
-expectVersion("websocket-driver", "0.7.5");
+expectVersion("websocket-driver", "0.8.3");
 expectPackageJsonVersion("jgrowl", "1.5.1");
 expectPackageJsonVersion("identicon.js", "2.3.3");
 expectPackageJsonVersion("md5-jkmyers", "0.0.1");
@@ -1582,7 +1582,7 @@ expectVersion("yamljs", "0.3.0");
 expectMissing("request");
 expectMissing("forever-agent");
 expectMissing("jsdom");
-expectVersion("ws", "8.21.1");
+expectVersion("ws", "8.23.1");
 
 require("ember-cli");
 require("testem");

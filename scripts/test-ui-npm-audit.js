@@ -459,6 +459,18 @@ test('null-url calculated meta requires its real alias implementation-to-child l
   rejected(unknown, 'AUDIT_ADVISORY_SHAPE_INVALID');
 });
 
+test('npm12 nested child alias metadata retains severity and exact lock binding', () => {
+  const value = input();
+  const h = (name, source) => createHash('sha512').update(JSON.stringify([name, source])).digest('base64');
+  const direct = value.audit.vulnerabilities.glob.via.find(v => v && Number.isSafeInteger(v.source));
+  const meta = value.audit.vulnerabilities.rimraf.via.find(v => v && typeof v === 'object' && v.url === null);
+  assert.ok(direct); assert.ok(meta);
+  meta.source = h('rimraf', h('glob', h('glob', direct.source)));
+  assert.equal(candidate.evaluateAudit(value).ok, true);
+  meta.source = h('rimraf', h('glob', h('glob', h('glob', direct.source))));
+  rejected(value, 'AUDIT_ADVISORY_SHAPE_INVALID');
+});
+
 test('unknown advisory keys and arbitrary null source entries remain fail closed', () => {
   const value = input(); value.audit.vulnerabilities.glob.via[0].unexpected = true;
   rejected(value, 'AUDIT_ADVISORY_SHAPE_INVALID');

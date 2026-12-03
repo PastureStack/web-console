@@ -10,26 +10,21 @@ history, authorship, licenses, and dependency notices.
 
 ## Current component
 
-[Web Console **1.6.246**](https://github.com/PastureStack/web-console/releases/tag/1.6.246)
-upgrades load-balancer images through the native upgrade action, preserving the
-previous launch configuration for rollback. Unchanged sticky settings do not
-trigger a metadata PUT; actual setting changes still persist.
-The LB form waits for all label editors and retains existing settings whose
-controls do not belong to it; intentional editable-label removal remains
-supported. A deployed nonempty dependent-sidekick upgrade/rollback and separate
-finish transaction passed in Server 1.6.609.
-The optional
-[Bridge **0.2.37**](https://github.com/PastureStack/web-console/releases/tag/1.6.235)
-is compatible with this console.
+[Web Console **1.6.247**](https://github.com/PastureStack/web-console/releases/tag/1.6.247)
+uses exact managed image versions and the packaged upgrade recommendation. A
+stale creation default cannot offer a downgrade or conceal a newer packaged
+release. Image-only submissions re-read the current service before persistence
+and after waiting, retain native rollback configuration, and fail visibly when
+the form no longer matches the current target.
 
-[Server **1.6.609**](https://github.com/PastureStack/server/releases/tag/v1.6.609)
-supplies the tested Engine **0.183.395** and Compose **0.14.46** assembly.
-The existing wire protocol remains compatible with Engine **0.183.391** or a
-qualified compatible assembly; Registry Key scopes require Engine **0.183.394**.
-Deploy through the [Server guide](https://github.com/PastureStack/server#quick-start).
+The optional recommendation requires Engine **0.183.398** and a Server assembly
+that supplies it. Older compatible Engines retain the creation-default fallback.
+The optional [Bridge **0.2.37**](https://github.com/PastureStack/web-console/releases/tag/1.6.235)
+keeps its existing wire contract. Deploy through the
+[Server guide](https://github.com/PastureStack/server#quick-start).
 
-See the [release note](docs/releases/web-console-1.6.246.md) for the Server-compatible
-release profile, precise image candidates and retained native LB rollback.
+See the [release note](docs/releases/web-console-1.6.247.md) for the affected
+native lifecycle and the focused test scope.
 
 ## Features and operator guides
 
