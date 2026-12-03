@@ -49,6 +49,13 @@ function comparableMetadata(key, value) {
       value.stickinessPolicy = Object.assign({}, value.stickinessPolicy);
       delete value.stickinessPolicy.name;
     }
+    ['defaultCertificateId', 'stickinessPolicy'].forEach((field) => {
+      if ( value[field] == null ) { delete value[field]; }
+    });
+    if ( value.certificateIds == null ||
+        (Array.isArray(value.certificateIds) && value.certificateIds.length === 0) ) {
+      delete value.certificateIds;
+    }
   }
   return JSON.stringify(ordered(value));
 }
@@ -402,7 +409,10 @@ export default Component.extend(NewOrEdit, {
 
     if ( this.get('service.lbConfig.needsCertificate') && !this.get('service.lbConfig.defaultCertificateId')) {
       errors.push(intl.t('newBalancer.error.needsCertificate'));
-    } else if ( !this.get('service.lbConfig.needsCertificate') ) {
+    } else if ( !this.get('service.lbConfig.needsCertificate') &&
+        (!this.get('existing') || this.get('existing.lbConfig.needsCertificate')) ) {
+      // Clear TLS selections when creating without TLS or removing TLS rules,
+      // never as a side effect of opening an existing non-TLS image update.
       this.set('service.lbConfig.defaultCertificateId', null);
       this.set('service.lbConfig.certificateIds', []);
     }

@@ -13,6 +13,8 @@ REQUIRED = (
     'direct update URL cannot replace an unavailable or custom image',
     'custom config whitespace normalization does not submit an image-only metadata PUT',
     'real custom config changes and explicit clearing still persist',
+    'non TLS nullable controls cannot create an image-only metadata write',
+    'existing non TLS certificate selections survive while removing TLS still clears them',
 )
 
 
