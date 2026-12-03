@@ -7,8 +7,8 @@
   "advisoryWithdrawnAt": "2026-10-23T12:53:02Z",
   "upstreamPatchedVersion": null,
   "upstreamLatestVersion": "3.0.3",
-  "reviewedAt": "2026-11-24T01:16:02Z",
-  "reviewUntil": "2026-12-01",
+  "reviewedAt": "2026-12-03T15:53:10Z",
+  "reviewUntil": "2026-12-10",
   "officialStatusSources": [
     "https://github.com/advisories/GHSA-vfj7-8cjw-p6xm",
     "https://api.github.com/advisories/GHSA-vfj7-8cjw-p6xm",
@@ -16,40 +16,127 @@
   ],
   "currentAuditEvidence": {
     "npmVersion": "12.0.2",
-    "checkedAt": "2026-11-24T01:16:02Z",
-    "rawReportSha256": "9a3c10d01d3ad0f6e5155bf00fb1c5abda79d8bffe06d930bec5da5de66beaa6",
+    "nodeVersion": "24.20.0",
+    "scope": "exact-lock-only audit; native Node 24.22.3 CI still required",
+    "checkedAt": "2026-12-03T15:53:10Z",
+    "rawReportSha256": "998c644f30b62be567afbde1e898f8744d29996ff3527e4859969619d15b406b",
     "advisoryPresent": false,
-    "totals": { "info": 0, "low": 0, "moderate": 50, "high": 0, "critical": 0, "total": 50 }
+    "totals": {
+      "info": 0,
+      "low": 0,
+      "moderate": 52,
+      "high": 0,
+      "critical": 0,
+      "total": 52
+    }
   },
   "scope": "controlled-dev-build-inputs-only",
   "risk": "GitHub withdrew this advisory on 2026-10-23 as not practically exploitable. Its historical High severity and original affected range are retained; no patched release is claimed. Raw audit severity is not rewritten. This review covers only the unchanged, controlled build-input closure, not arbitrary untrusted brace patterns or a browser-runtime not-affected claim.",
   "publicationBlockedIfShippedNodes": true,
   "shippedNodes": [],
   "boundaryEvidence": [
-    "The GitHub advisory API and npm registry recheck on 2026-11-24 confirmed withdrawal at 2026-10-23T12:53:02Z, historical High severity, affected range <=3.0.3, and no first patched version. npm latest is still 3.0.3 with the reviewed integrity. The 1.6.240 lock audit with official Node 24.22.3 and npm 12.0.2 reported 50 Moderate and zero High/Critical, with no occurrence of the withdrawn advisory. The reviewed reverse closure remains unchanged. Raw official-response hashes and the lock digest are recorded in npm-review-2026-11-24.json.",
+    "Official GitHub advisory API and npm registry rechecked 2026-12-03: withdrawal remains 2026-10-23T12:53:02Z and latest braces remains 3.0.3 with no first patched version. The unchanged braces reverse closure retains its exact identities and build-only boundary. Fresh patched lock audit reports 52 Moderate, zero High/Critical and no withdrawn advisory; no runtime not-affected claim is made.",
     "The exact reverse lock dependency closure below is dev:true and is not reachable from package-lock root production dependencies.",
     "The closure enters through ember-cli, a build CLI. The gate checks literal imports in app/config/vendor JavaScript and ember-cli-build.js; only the exact build entry require('ember-cli/lib/broccoli/ember-app') may reach this closure. This static check is not packaged-browser proof.",
     "CI builds an immutable checkout with npm ci --ignore-scripts; this decision does not authorize running a build on untrusted patterns or shipping these nodes.",
     "This is a source inventory/build-input review, not a zero-CVE statement or runtime not-affected VEX. If a packaged browser/module inventory includes any reviewed node, publication is blocked and this decision must be re-reviewed."
   ],
   "nodes": [
-    { "path": "node_modules/braces", "version": "3.0.3", "resolved": "https://registry.npmjs.org/braces/-/braces-3.0.3.tgz", "integrity": "sha512-yQbXgO/OSZVD2IsiLlro+7Hf6Q18EJrKSEsdoMzKePKXct3gvD8oLcOQdIzGupr5Fj+EDe8gO/lxc1BzfMpxvA==", "dev": true },
-    { "path": "node_modules/micromatch", "version": "4.0.8", "resolved": "https://registry.npmjs.org/micromatch/-/micromatch-4.0.8.tgz", "integrity": "sha512-PXwfBhYu0hBCPw8Dn0E+WDYb7af3dSLVWKi3HGv84IdF4TyFoC0ysxFd0Goxw7nSv4T/PzEJQxsYsEiFCKo2BA==", "dev": true },
-    { "path": "node_modules/findup-sync", "version": "5.0.0", "resolved": "https://registry.npmjs.org/findup-sync/-/findup-sync-5.0.0.tgz", "integrity": "sha512-MzwXju70AuyflbgeOhzvQWAvvQdo1XL0A9bVvlXsYcFEBM87WR4OakL4OfZq+QRmr+duJubio+UtNQCPsVESzQ==", "dev": true },
-    { "path": "node_modules/find-yarn-workspace-root", "version": "2.0.0", "resolved": "https://registry.npmjs.org/find-yarn-workspace-root/-/find-yarn-workspace-root-2.0.0.tgz", "integrity": "sha512-1IMnbjt4KzsQfnhnzNd8wUEgXZ44IzZaZmnLYx7D5FZlaHt2gW20Cri8Q+E/t5tIj4+epTBub+2Zxu/vNILzqQ==", "dev": true },
-    { "path": "node_modules/sane", "version": "5.0.1", "resolved": "https://registry.npmjs.org/sane/-/sane-5.0.1.tgz", "integrity": "sha512-9/0CYoRz0MKKf04OMCO3Qk3RQl1PAwWAhPSQSym4ULiLpTZnrY1JoZU0IEikHu8kdk2HvKT/VwQMq/xFZ8kh1Q==", "dev": true },
-    { "path": "node_modules/broccoli", "version": "4.0.0", "resolved": "https://registry.npmjs.org/broccoli/-/broccoli-4.0.0.tgz", "integrity": "sha512-p5el5/ig0QeRGFPkLMPdm7KblkTm44eicEWfwnRTz6hncghVuRZ0+XDAtCi7ynxobeE/mey5Q7lAulFkgNzxVA==", "dev": true },
-    { "path": "node_modules/ember-cli", "version": "7.2.0", "resolved": "https://registry.npmjs.org/ember-cli/-/ember-cli-7.2.0.tgz", "integrity": "sha512-EafquLJ+EVHz0nNo32NWwAfHr5UxTXn9zdlukuKZFSFrR4G6RRStmBPQ5O0bLSaQVDtU+jOe5gGTHSS4Xy3uQA==", "dev": true }
+    {
+      "path": "node_modules/braces",
+      "version": "3.0.3",
+      "resolved": "https://registry.npmjs.org/braces/-/braces-3.0.3.tgz",
+      "integrity": "sha512-yQbXgO/OSZVD2IsiLlro+7Hf6Q18EJrKSEsdoMzKePKXct3gvD8oLcOQdIzGupr5Fj+EDe8gO/lxc1BzfMpxvA==",
+      "dev": true
+    },
+    {
+      "path": "node_modules/micromatch",
+      "version": "4.0.8",
+      "resolved": "https://registry.npmjs.org/micromatch/-/micromatch-4.0.8.tgz",
+      "integrity": "sha512-PXwfBhYu0hBCPw8Dn0E+WDYb7af3dSLVWKi3HGv84IdF4TyFoC0ysxFd0Goxw7nSv4T/PzEJQxsYsEiFCKo2BA==",
+      "dev": true
+    },
+    {
+      "path": "node_modules/findup-sync",
+      "version": "5.0.0",
+      "resolved": "https://registry.npmjs.org/findup-sync/-/findup-sync-5.0.0.tgz",
+      "integrity": "sha512-MzwXju70AuyflbgeOhzvQWAvvQdo1XL0A9bVvlXsYcFEBM87WR4OakL4OfZq+QRmr+duJubio+UtNQCPsVESzQ==",
+      "dev": true
+    },
+    {
+      "path": "node_modules/find-yarn-workspace-root",
+      "version": "2.0.0",
+      "resolved": "https://registry.npmjs.org/find-yarn-workspace-root/-/find-yarn-workspace-root-2.0.0.tgz",
+      "integrity": "sha512-1IMnbjt4KzsQfnhnzNd8wUEgXZ44IzZaZmnLYx7D5FZlaHt2gW20Cri8Q+E/t5tIj4+epTBub+2Zxu/vNILzqQ==",
+      "dev": true
+    },
+    {
+      "path": "node_modules/sane",
+      "version": "5.0.1",
+      "resolved": "https://registry.npmjs.org/sane/-/sane-5.0.1.tgz",
+      "integrity": "sha512-9/0CYoRz0MKKf04OMCO3Qk3RQl1PAwWAhPSQSym4ULiLpTZnrY1JoZU0IEikHu8kdk2HvKT/VwQMq/xFZ8kh1Q==",
+      "dev": true
+    },
+    {
+      "path": "node_modules/broccoli",
+      "version": "4.0.0",
+      "resolved": "https://registry.npmjs.org/broccoli/-/broccoli-4.0.0.tgz",
+      "integrity": "sha512-p5el5/ig0QeRGFPkLMPdm7KblkTm44eicEWfwnRTz6hncghVuRZ0+XDAtCi7ynxobeE/mey5Q7lAulFkgNzxVA==",
+      "dev": true
+    },
+    {
+      "path": "node_modules/ember-cli",
+      "version": "7.2.0",
+      "resolved": "https://registry.npmjs.org/ember-cli/-/ember-cli-7.2.0.tgz",
+      "integrity": "sha512-EafquLJ+EVHz0nNo32NWwAfHr5UxTXn9zdlukuKZFSFrR4G6RRStmBPQ5O0bLSaQVDtU+jOe5gGTHSS4Xy3uQA==",
+      "dev": true
+    }
   ],
   "edges": [
-    { "from": "node_modules/micromatch", "to": "node_modules/braces", "spec": "^3.0.3" },
-    { "from": "node_modules/findup-sync", "to": "node_modules/micromatch", "spec": "^4.0.4" },
-    { "from": "node_modules/find-yarn-workspace-root", "to": "node_modules/micromatch", "spec": "^4.0.2" },
-    { "from": "node_modules/sane", "to": "node_modules/micromatch", "spec": "^4.0.2" },
-    { "from": "node_modules/broccoli", "to": "node_modules/findup-sync", "spec": "^5.0.0" },
-    { "from": "node_modules/broccoli", "to": "node_modules/sane", "spec": "^5.0.1" },
-    { "from": "node_modules/ember-cli", "to": "node_modules/broccoli", "spec": "^4.0.0" },
-    { "from": "node_modules/ember-cli", "to": "node_modules/find-yarn-workspace-root", "spec": "^2.0.0" },
-    { "from": "node_modules/ember-cli", "to": "node_modules/sane", "spec": "^5.0.1" }
+    {
+      "from": "node_modules/micromatch",
+      "to": "node_modules/braces",
+      "spec": "^3.0.3"
+    },
+    {
+      "from": "node_modules/findup-sync",
+      "to": "node_modules/micromatch",
+      "spec": "^4.0.4"
+    },
+    {
+      "from": "node_modules/find-yarn-workspace-root",
+      "to": "node_modules/micromatch",
+      "spec": "^4.0.2"
+    },
+    {
+      "from": "node_modules/sane",
+      "to": "node_modules/micromatch",
+      "spec": "^4.0.2"
+    },
+    {
+      "from": "node_modules/broccoli",
+      "to": "node_modules/findup-sync",
+      "spec": "^5.0.0"
+    },
+    {
+      "from": "node_modules/broccoli",
+      "to": "node_modules/sane",
+      "spec": "^5.0.1"
+    },
+    {
+      "from": "node_modules/ember-cli",
+      "to": "node_modules/broccoli",
+      "spec": "^4.0.0"
+    },
+    {
+      "from": "node_modules/ember-cli",
+      "to": "node_modules/find-yarn-workspace-root",
+      "spec": "^2.0.0"
+    },
+    {
+      "from": "node_modules/ember-cli",
+      "to": "node_modules/sane",
+      "spec": "^5.0.1"
+    }
   ]
 }
