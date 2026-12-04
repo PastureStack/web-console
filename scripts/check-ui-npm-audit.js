@@ -392,12 +392,14 @@ function qualifyLowerAdvisories(audit, lock, proof) {
 module.exports = { exactVia, evaluateAudit, qualifyLowerAdvisories, validatePending, validateReviewedImports, readReviewedSources, npmInvocation, runAudit };
 if (require.main === module) {
   const args=process.argv.slice(2);
+  const root=path.resolve(__dirname,'..');
   let directory;
   if(args.length) {
-    if(args.length!==2||args[0]!=='--evidence-dir')throw Error('AUDIT_EVIDENCE_ARGUMENTS_REQUIRED');
-    directory=path.resolve(args[1]);fs.mkdirSync(directory);
+    if(args.length!==1||args[0]!=='--retain-evidence')throw Error('AUDIT_EVIDENCE_ARGUMENTS_REQUIRED');
+    directory=path.join(root,'build/security-audit');
+    fs.mkdirSync(path.join(root,'build'),{recursive:true});fs.mkdirSync(directory);
   }
-  const result = runAudit(path.resolve(__dirname, '..'),spawnSync,process.platform,()=>new Date(),raw=>{
+  const result = runAudit(root,spawnSync,process.platform,()=>new Date(),raw=>{
     if(directory)fs.writeFileSync(path.join(directory,'npm-audit-raw.json'),raw,{flag:'wx'});
   });
   if(directory)fs.writeFileSync(path.join(directory,'npm-audit-qualification.json'),JSON.stringify(result,null,2)+'\n',{flag:'wx'});
