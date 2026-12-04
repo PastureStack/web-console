@@ -339,10 +339,56 @@ function runAudit(repoRoot, runner = spawnSync, platform = process.platform, clo
   let audit;
   try { audit = JSON.parse(result.stdout); }
   catch (_) { return { ok: false, outcome: 'FAIL_CLOSED', totals: null, failureCode: 'NPM_JSON_INVALID' }; }
-  return evaluateAudit({ audit, lock, pending, now: clock(), npmExitCode: result.status });
+  const decision = evaluateAudit({ audit, lock, pending, now: clock(), npmExitCode: result.status });
+  if (!decision.ok) return decision;
+  try {
+    // Read and verify installed bytes independently of npm's raw report. A raw
+    // version match is retained, while only these exact official backports are
+    // qualified. New lower-severity advisories cannot borrow this decision.
+    const proof = require('./apply-minimatch-security-backport.cjs').applyProject(repoRoot, true);
+    return {...decision, lowerSeverityQualification: qualifyLowerAdvisories(audit, lock, proof)};
+  } catch (error) {
+    return {...decision, ok:false, outcome:'FAIL_CLOSED', failureCode:
+      /^[A-Z0-9_]+$/.test(error.message) ? error.message : 'LOWER_ADVISORY_QUALIFICATION_FAILED'};
+  }
 }
 
-module.exports = { exactVia, evaluateAudit, validatePending, validateReviewedImports, readReviewedSources, npmInvocation, runAudit };
+function qualifyLowerAdvisories(audit, lock, proof) {
+  const allowed = {
+    'https://github.com/advisories/GHSA-g3hv-75wg-m249': '>=7.0.0 <11.0.1',
+    'https://github.com/advisories/GHSA-c859-jr93-m5j4': '>=7.4.0 <=11.0.7',
+  };
+  need(proof?.status === 'MINIMATCH_SOURCE_BACKPORT_VERIFIED' && proof.runtimePatch === false &&
+    proof.archiveSha256 === '592383262d3b5b6ac09372dcdd4306e90df73b5112020fa92a0968d5e3c65ae9' &&
+    sameSet(proof.cves || [], ['CVE-2026-118764','CVE-2026-140006']) &&
+    strings(proof.packages) && proof.packages.length > 0, 'SOURCE_BACKPORT_PROOF_REQUIRED');
+  const vulnerabilities = audit.vulnerabilities, visiting = new Set(), visited = new Set(), advisories = new Set();
+  function verify(name) {
+    if (visited.has(name)) return;
+    need(!visiting.has(name), 'LOWER_ADVISORY_CYCLE'); visiting.add(name);
+    const item = vulnerabilities[name];
+    need(plain(item) && LEVELS.indexOf(item.severity) < LEVELS.indexOf('high'), 'UNREGISTERED_LOWER_ADVISORY');
+    for (const via of exactVia(item.via)) {
+      if (typeof via === 'string') {
+        need(item.nodes.every(from => vulnerabilities[via]?.nodes.includes(resolveDependency(lock.packages, from, via))),
+          'LOWER_ADVISORY_LOCK_EDGE_MISMATCH');
+        verify(via);
+      } else {
+        need(name === 'minimatch' && via.name === name && via.dependency === name && via.severity === 'moderate' &&
+          allowed[via.url] === via.range && via.range !== undefined &&
+          item.nodes.every(node => proof.packages.includes(node) && lock.packages[node]?.version === '10.2.6'),
+          'UNREGISTERED_LOWER_ADVISORY');
+        advisories.add(via.url);
+      }
+    }
+    visiting.delete(name); visited.add(name);
+  }
+  for (const [name, item] of Object.entries(vulnerabilities)) if (LEVELS.indexOf(item.severity) < LEVELS.indexOf('high')) verify(name);
+  return {rawTotalsUnchanged:true, qualifiedOfficialSourceBackports:[...advisories].sort(),
+    qualifiedMetaPackageCount:visited.size, sourceArchiveSha256:proof.archiveSha256, runtimeNotAffectedClaim:false};
+}
+
+module.exports = { exactVia, evaluateAudit, qualifyLowerAdvisories, validatePending, validateReviewedImports, readReviewedSources, npmInvocation, runAudit };
 if (require.main === module) {
   const result = runAudit(path.resolve(__dirname, '..'));
   console.log(JSON.stringify(result));

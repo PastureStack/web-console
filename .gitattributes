@@ -3,6 +3,7 @@
 # Shell gates must stay LF even when maintainers work from Windows with
 # core.autocrlf=true; CRLF makes WSL/Linux bash fail before validation starts.
 scripts/* text eol=lf
+scripts/fixtures/** text eol=lf
 *.sh text eol=lf
 
 # Security smoke tests pin these vendored browser assets by SHA-256. Keep their

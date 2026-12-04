@@ -133,9 +133,14 @@ class BrowserAdvisories(unittest.TestCase):
             sbom, _ = fixture()
             sbom['metadata']['component'] = {'version': '1.2.3'}
             sbom['metadata']['properties'].append({'name': 'pasturestack:archive-sha256', 'value': scan.digest(p.read_bytes())})
-            sbom['components'] = [{'type': 'file', 'bom-ref': 'file:a', 'name': 'assets/a.js',
+            sbom['components'] = [{'type': 'file', 'bom-ref': 'file:assets/a.js', 'name': 'assets/a.js',
                                    'hashes': [{'alg': 'SHA-256', 'content': scan.digest(data)}]}]
             self.assertEqual(scan.verify_archive(sbom, p)['verifiedFiles'], 1)
+            sbom['components'].append({'type': 'file', 'bom-ref': 'embedded-source:novnc:include/util.js',
+                                      'name': 'vendor/novnc.js#include/util.js'})
+            with self.assertRaisesRegex(ValueError, 'Unidentified embedded'):
+                scan.verify_archive(sbom, p)
+            sbom['components'].pop()
             sbom['components'][0]['hashes'][0]['content'] = '0' * 64
             with self.assertRaisesRegex(ValueError, 'mismatch'):
                 scan.verify_archive(sbom, p)

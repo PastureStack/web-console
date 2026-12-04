@@ -6,24 +6,32 @@ const path = require('node:path');
 const zlib = require('node:zlib');
 const crypto = require('node:crypto');
 
-const ARCHIVE = 'vendor/minimatch-security-backport/minimatch-10.2.6-pasturestack.1.tgz';
-const ARCHIVE_SHA = '7f503bfe66c1dc9bef69b3a42ff29438b54397ee801c5fd1af5e62fe61e28c00';
+const ARCHIVE = 'vendor/minimatch-security-backport/minimatch-10.2.6-pasturestack.2.tgz';
+const ARCHIVE_SHA = '592383262d3b5b6ac09372dcdd4306e90df73b5112020fa92a0968d5e3c65ae9';
 const INTEGRITY = 'sha512-vpLQEs+VLCr1nU0BXS07maYoFwlDAH0gngQuuttxIwutDFEMHq2blX+8vpgxDdK3J1PwjCJiep77OitTZ4Ll1A==';
 const RESOLVED = 'https://registry.npmjs.org/minimatch/-/minimatch-10.2.6.tgz';
 const PACKAGE_SHA = 'bb847ba240909c9a36d4eaeb4e0efdc3e31182aeef208c1611259a48f282ea75';
 const ORIGINAL = Object.freeze({
+  'dist/commonjs/escape.js': '54b57f8f50c8e834f35a30c1848ac3f79acf8dd85894505f046afaf3965e63a0',
+  'dist/esm/escape.js': '8418e37c202bcd247e76b1c205d4eff9474f15fb76c1db1ef0688cb6a8ec3c94',
+  'dist/commonjs/unescape.js': 'bec1bb4483a2c325599949dd6668b5b7daa2dcbe046c5a09899bc8c5b51c08c1',
+  'dist/esm/unescape.js': '2cd61ba96e616969f152445c61ec2ca129a0afd2028ea71309b862a4222304d6',
   'dist/commonjs/index.js': 'd224f71f20d7c206fcc5b7e9f747324c7698345a0b2c28d717dd9cf698306783',
   'dist/esm/index.js': '59821ec2ce0d3df968292036e5c831ad322b33e9c33a949ecbc9dfe125d165be',
   'dist/commonjs/index.d.ts': '4a3fbf9bb0ebcae246f172ba1f5df33404a4dc0fde03a5241434889b1ca595a5',
   'dist/esm/index.d.ts': '4a3fbf9bb0ebcae246f172ba1f5df33404a4dc0fde03a5241434889b1ca595a5',
 });
 const MAPS = Object.freeze({
+  'dist/commonjs/escape.js.map': 'b5f20d5a880214494df8a92d7cdec4e4d68b8b3470b81e4bf3c55f058bac6d28',
+  'dist/esm/escape.js.map': 'd167494c1bc002ba3b3ae18bb41bc18b13a9f20631a3c24efe21f6394e107515',
+  'dist/commonjs/unescape.js.map': '7a386a679c12ea329eca1c76d10db048489d3292c9a5658574e9307b89392b1b',
+  'dist/esm/unescape.js.map': '11dca08b65b198c0a72baba3d8a866ff32f4875366e76d7205ca54b428bf39cf',
   'dist/commonjs/index.js.map': '4345abdf627c9208d8c34f654a03a3ee3378a10c5241c7e434f8048db21b8240',
   'dist/esm/index.js.map': '5c3e65c473cad1e082a2bcf0c8d40c63d4b72efe239906380515b33a5023a384',
   'dist/commonjs/index.d.ts.map': '17bddd11b7c36d9588648943fc18fc17578d09226b14db02b4a12fb74178f1d1',
   'dist/esm/index.d.ts.map': '17bddd11b7c36d9588648943fc18fc17578d09226b14db02b4a12fb74178f1d1',
 });
-const ADDED = ['src/index.ts', 'backport.json', 'BACKPORT.md'];
+const ADDED = ['src/index.ts', 'src/escape.ts', 'src/unescape.ts', 'backport.json', 'BACKPORT.md'];
 const DEPLOY = [...Object.keys(ORIGINAL), ...ADDED];
 const need = (ok, code) => { if (!ok) throw Error(code); };
 const sha = (raw) => crypto.createHash('sha256').update(raw).digest('hex');
@@ -95,11 +103,13 @@ function regular(root, relative) {
 function archiveFiles(root) {
   const compressed = regular(root, ARCHIVE); need(sha(compressed) === ARCHIVE_SHA, 'EXACT_VENDOR_BACKPORT_ARCHIVE_REQUIRED');
   const files = parseTar(zlib.gunzipSync(compressed, {maxOutputLength: 2 * 1024 * 1024}));
-  need(files.size === 52 && DEPLOY.every((name) => files.has(name)) && files.has('package.json'), 'EXACT_BACKPORT_INVENTORY_REQUIRED');
+  need(files.size === 50 && DEPLOY.every((name) => files.has(name)) && files.has('package.json'), 'EXACT_BACKPORT_INVENTORY_REQUIRED');
   const pkg = JSON.parse(files.get('package.json'));
   const proof = JSON.parse(files.get('backport.json'));
-  need(pkg.name === 'minimatch' && pkg.version === '10.2.6-pasturestack.1'
-    && proof.cve === 'CVE-2026-118764' && proof.upstreamVersion === '10.2.6' && proof.runtimePatch === false, 'EXACT_SOURCE_BACKPORT_IDENTITY_REQUIRED');
+  need(pkg.name === 'minimatch' && pkg.version === '10.2.6-pasturestack.2'
+    && proof.cve === 'CVE-2026-118764' && JSON.stringify(proof.cves) === JSON.stringify(['CVE-2026-118764','CVE-2026-140006'])
+    && proof.escapeFixCommit === '784603e09641970d2ba2caf8c73a95d1015cc67d'
+    && proof.upstreamVersion === '10.2.6' && proof.runtimePatch === false, 'EXACT_SOURCE_BACKPORT_IDENTITY_REQUIRED');
   for (const name of Object.keys(ORIGINAL)) need(!files.get(name).includes(Buffer.from('sourceMappingURL=')), 'STALE_INDEX_MAP_REFERENCE_FORBIDDEN');
   return files;
 }
@@ -175,7 +185,7 @@ function applyProject(projectRoot, check = false) {
       const fd = fs.openSync(file, flags, 0o644);
       try { fs.ftruncateSync(fd, 0); fs.writeFileSync(fd, files.get(name)); } finally { fs.closeSync(fd); }
     }
-    // The sole deletion allowlist: four original, hash-checked upstream index maps.
+    // Only the eight original, hash-checked maps for changed sources are removed.
     for (const [name, digest] of Object.entries(MAPS)) {
       const file = safePath(root, state.location + '/' + name);
       need(stat(file).isFile() && sha(fs.readFileSync(file)) === digest, 'EXACT_ORIGINAL_MAP_BEFORE_UNLINK_REQUIRED');
@@ -184,7 +194,7 @@ function applyProject(projectRoot, check = false) {
   }
   need(locations.every((location) => !preflight(root, location, files).original), 'COMPLETE_SOURCE_BACKPORT_VERIFICATION_REQUIRED');
   return {status: check ? 'MINIMATCH_SOURCE_BACKPORT_VERIFIED' : 'MINIMATCH_SOURCE_BACKPORT_APPLIED',
-    upstreamVersion: '10.2.6', archiveSha256: ARCHIVE_SHA, packages: locations,
+    upstreamVersion: '10.2.6', cves: ['CVE-2026-118764','CVE-2026-140006'], archiveSha256: ARCHIVE_SHA, packages: locations,
     changedPackages: check ? 0 : states.filter((state) => state.original).length, runtimePatch: false};
 }
 

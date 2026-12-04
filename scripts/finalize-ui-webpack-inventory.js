@@ -59,6 +59,18 @@ function finalize(root = path.resolve(__dirname, '..')) {
   const finalized = { ...inventory, webpackAssetSHA256: { ...originalHashes },
     assetSHA256: finalHashes, finalProductionStage: STAGE };
   fs.writeFileSync(inventoryFile, JSON.stringify(finalized, null, 2) + '\n');
+  const sassFile=path.join(root,'build/security-browser/sass-dependencies.json');
+  if(fs.existsSync(sassFile)) {
+    const sass=JSON.parse(fs.readFileSync(sassFile,'utf8'));
+    assert.equal(sass.lockSha256,inventory.lockSha256,'Sass inventory lock drift');
+    sass.finalAssetSHA256={};
+    for(const theme of ['light','dark'])for(const suffix of ['','.rtl']) {
+      const file='assets/ui-'+theme+suffix+'.css';
+      sass.finalAssetSHA256[file]=hash(fs.readFileSync(checkedFile(root,'dist/'+file)));
+    }
+    sass.finalProductionStage=STAGE;
+    fs.writeFileSync(sassFile,JSON.stringify(sass,null,2)+'\n');
+  }
   return finalized;
 }
 

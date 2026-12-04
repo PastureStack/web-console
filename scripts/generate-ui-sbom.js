@@ -157,11 +157,11 @@ function annotateBuildBackport(root, pkg, installed) {
       'verified backport must identify its actual installed SBOM component');
     const metadata = json(path.join(root, location, 'backport.json'));
     component.properties.push(property('locally-modified', 'true'),
-      property('security-backport', metadata.cve), property('security-backport-archive-sha256', proof.archiveSha256),
+      ...metadata.cves.map(cve => property('security-backport', cve)), property('security-backport-archive-sha256', proof.archiveSha256),
       property('security-backport-upstream-commit', metadata.officialFixCommit),
       property('security-backport-patched-files', JSON.stringify(metadata.patchedFiles)));
   }
-  return { cve: 'CVE-2026-118764', upstreamVersion: proof.upstreamVersion,
+  return { cve: 'CVE-2026-118764', cves: proof.cves, upstreamVersion: proof.upstreamVersion,
     archiveSha256: proof.archiveSha256, packages: proof.packages, originalNpmIdentityRetained: true,
     rawVulnerabilityReportsRewritten: false };
 }
@@ -232,13 +232,22 @@ function vendorComponents(root, manifest) {
         property('provenance', item.provenance), property('locally-modified', item.modified ? 'true' : 'not-established')] };
     if (item.purl) component.purl = item.purl;
     if (item.coverage) component.properties.push(property('coverage-limitation', item.coverage));
+    if (item.advisoryCoverage) component.properties.push(property('advisory-index-limitation', item.advisoryCoverage));
+    if(item.id==='novnc') {
+      component.components=require('./novnc-source-components.cjs').components(
+        fs.readFileSync(path.join(root,'vendor/novnc.js'),'utf8'),json(path.join(root,'docs/security/browser-vendor-provenance.json')));
+    }
     return { ...item, component };
   });
 }
 
 function sourcePackage(resource, installed) {
   const location = resource.match(/^(.*node_modules\/(?:@[^/]+\/)?[^/]+)(?:\/|$)/)?.[1];
-  if (!location) return undefined;
+  if (!location) {
+    const linked=[...installed.values()].filter(item=>item.target!==item.location && resource.startsWith(item.target+'/'));
+    assert.ok(linked.length<=1,'ambiguous physical local-addon source');
+    return linked[0]?.location;
+  }
   assert.ok(installed.has(location), 'browser source is absent from installed lock: ' + resource);
   return location;
 }
@@ -369,6 +378,16 @@ function generate(options) {
   assert.match(commit, /^[a-f0-9]{40}$/i, 'exact source commit is required');
   const installed = installedPackages(root, lock);
   const matcherBackport = annotateBuildBackport(root, pkg, installed);
+  const globPreparation = pkg.devDependencies?.glob === '14.0.6'
+    ? require('./prepare-glob-security-entry.cjs').prepareProject(root, true) : undefined;
+  if (globPreparation) for (const location of globPreparation.packages) {
+    const item = installed.get(location)?.component;
+    assert.ok(item?.name === 'glob' && item.version === '14.0.6', 'prepared glob must match its actual installed SBOM component');
+    item.properties.push(property('locally-modified', 'source-entry-adapter-only'),
+      property('official-raw-sources', JSON.stringify(globPreparation.rawSources)),
+      property('source-entry-adapter-sha256', globPreparation.adapterSha256),
+      property('upstream-manifest-sha256', globPreparation.originalManifestSha256));
+  }
   const allInstalled = new Set(installed.keys());
   const buildEdges = dependencyGraph(installed, lock, allInstalled);
   const verifier = verifierClosure(root, options);
@@ -387,7 +406,14 @@ function generate(options) {
     assert.equal(candidates.length, 1, 'ambiguous or missing addon package: ' + name);
     return candidates[0][0];
   };
-  function mapSource(raw, phase) {
+  function mapSource(raw, phase, emittedFile) {
+    if(raw.startsWith('generated:')) {
+      const generated=inventory.generatedSources?.[raw];
+      assert.ok(generated && ['ember-auto-import','webpack'].includes(generated.owner)
+        && /^[a-f0-9]{64}$/.test(generated.sha256||'')
+        && ['entry-source','compilation-asset'].includes(generated.hashKind),'Unknown generated Webpack source identity');
+      addNpm(byName(generated.owner),raw+'#sha256='+generated.sha256);return;
+    }
     if (raw === '<generated-or-owned>' && phase === 'webpack') {
       limitations.add('Webpack generated-or-owned sentinel does not identify individual generated source modules.'); return;
     }
@@ -396,10 +422,11 @@ function generate(options) {
     if (npm) { addNpm(npm, source); return; }
     const addon = source.match(/^addon-tree-output\/((?:@[^/]+\/)?[^/]+)\//);
     if (addon) { addNpm(byName(addon[1]), source); return; }
-    const vendor = vendors.find(item => (item.inputs || []).includes(source));
+    const vendor = vendors.find(item => (item.inputs || []).includes(source) || phase === 'sass' && Object.hasOwn(item.files,source));
     if (vendor) { addVendor(vendor, source); return; }
     const generated = manifest.generatedInputs?.[source];
     if (generated) { if (generated !== 'first-party') addNpm(byName(generated), source); return; }
+    if(phase === 'sass' && source.startsWith('app/') && fs.existsSync(path.join(root,source)))return;
     if (source.startsWith('ui/')) {
       const appPath = source.slice(3);
       if (['app/' + appPath, 'app/' + appPath.replace(/\.js$/, '.hbs')].some(file => fs.existsSync(path.join(root, file)))) return;
@@ -411,6 +438,14 @@ function generate(options) {
         return files.some(file => fs.existsSync(path.join(root, item.target, file)));
       });
       assert.ok(owners.length > 0, 'unknown application/addon source: ' + source);
+      if(owners.length>1) {
+        const resolved=require('./resolve-compiled-template-owner.cjs').resolve(root,appPath,owners,emittedFile);
+        if(resolved) {
+          addNpm(resolved.owner.location,source+'#emitted-sha256='+resolved.emittedSha256
+            +'#source-sha256='+resolved.sourceSha256+'#compiled-block-sha256='+resolved.compiledBlockSha256);
+          return;
+        }
+      }
       for (const owner of owners) addNpm(owner.location, source);
       if (owners.length > 1) limitations.add('Multiple addon app-tree owners are conservatively included for a shared emitted module.');
       return;
@@ -434,14 +469,41 @@ function generate(options) {
     const file = retainedAsset(item.data.outputFile);
     if (!file) continue;
     retainedConcat.push({ outputFile: item.data.outputFile, path: file.path });
-    for (const source of Object.keys(item.data.sizes).sort()) mapSource(source, 'concat');
+    for (const source of Object.keys(item.data.sizes).sort()) {
+      const emitted=path.join(concatDirectory,relative(item.name.replace(/\.json$/,'')),relative(source));
+      mapSource(source,'concat',emitted);
+    }
   }
   assert.ok(retainedConcat.some(item => /(?:^|\/)ui\.js$/.test(item.outputFile)) &&
     retainedConcat.some(item => /(?:^|\/)vendor\.js$/.test(item.outputFile)), 'retained application and vendor concat inventories are required');
-  // Styles and copied fonts bypass JavaScript bundlers. Fixed inputs are
-  // reviewed and source-hashed, and every copied font must match the archive.
+  const sassPath=options.sassInventory||path.join(root,'build/security-browser/sass-dependencies.json');
+  const sass=fs.existsSync(sassPath)?json(sassPath):undefined;
+  if(options.sassInventory)assert.ok(sass,'Actual compiler Sass inventory is required');
+  if(sass) {
+    assert.equal(sass.schemaVersion,1,'unsupported Sass inventory');
+    assert.equal(sass.lockSha256,lockHash,'Sass inventory lock drift');
+    assert.equal(sass.finalProductionStage,'ember-production-post-processing-before-packaging','Final Sass output binding required');
+    const expectedCss=['assets/ui-dark.css','assets/ui-dark.rtl.css','assets/ui-light.css','assets/ui-light.rtl.css'];
+    assert.deepEqual(Object.keys(sass.finalAssetSHA256||{}).sort(),expectedCss,'Both themes and RTL outputs must be bound');
+    for(const file of expectedCss)assert.equal(artifact.files.find(f=>f.path===file)?.sha256,sass.finalAssetSHA256[file],'Delivered CSS differs from compiler inventory');
+    assert.ok(Array.isArray(sass.compilations)&&sass.compilations.length,'Empty Sass compiler inventory');
+    const names=new Set();
+    for(const compilation of sass.compilations) {
+      assert.ok(!names.has(compilation.entry),'Duplicate Sass entrypoint');names.add(compilation.entry);
+      assert.match(compilation.cssSha256||'',/^[a-f0-9]{64}$/,'Sass compiled-byte hash required');
+      assert.ok(Array.isArray(compilation.sources)&&compilation.sources.length,'Sass compiler sources required');
+      assert.ok(compilation.sources.some(source=>path.posix.basename(source.path)===compilation.entry),'Sass entry source must be included');
+      for(const source of compilation.sources) {
+        assert.match(source.path,/\.(scss|sass|css)$/,'Sass source type required');
+        assert.equal(sourceHash(path.join(root,relative(source.path))),source.sha256,'Actual Sass dependency changed after compilation');
+        mapSource(source.path,'sass');
+      }
+    }
+    assert.ok(names.has('app-light.scss')&&names.has('app-dark.scss'),'Both shipped Sass themes must be traced');
+  }
+  // Copied fonts remain independently bound to delivered bytes.
   for (const item of vendors.filter(value => value.style || value.copied)) {
-    if (item.style) for (const file of item.style) {
+    if (item.style && !sass) for (const file of item.style) {
       const source = fs.readFileSync(path.join(root, relative(file)), 'utf8');
       assert.ok(source.length > 0, 'style source missing');
       addVendor(item, file);
@@ -452,8 +514,10 @@ function generate(options) {
       addVendor(item, file);
     }
   }
-  for (const name of manifest.styleNpm || []) addNpm(byName(name), 'reviewed-sass-input:' + name);
-  limitations.add('Sass ownership uses reviewed fixed inputs; compiler dependency tracing is not available.');
+  if(!sass) {
+    for (const name of manifest.styleNpm || []) addNpm(byName(name), 'reviewed-sass-input:' + name);
+    limitations.add('Sass ownership uses reviewed fixed inputs; compiler dependency tracing is not available.');
+  }
   const archiveRef = 'artifact:web-console-' + pkg.version + '.tar.gz';
   const component = { type: 'application', 'bom-ref': archiveRef, name: pkg.name, version: pkg.version,
     purl: purl(pkg.name, pkg.version), hashes: [{ alg: 'SHA-256', content: artifact.sha256 }], licenses: license(pkg.license) };
@@ -473,12 +537,17 @@ function generate(options) {
     components: components.sort((a, b) => a['bom-ref'].localeCompare(b['bom-ref'], 'en')),
     dependencies: dependencies.sort((a, b) => a.ref.localeCompare(b.ref, 'en')) });
   const runtimeEdges = dependencyGraph(installed, lock, runtime);
-  for (const vendor of selectedVendors) runtimeEdges.push({ ref: vendor.component['bom-ref'], dependsOn: [] });
+  for (const vendor of selectedVendors) {
+    const embedded=vendor.component.components||[];
+    runtimeEdges.push({ ref: vendor.component['bom-ref'], dependsOn: embedded.map(c=>c['bom-ref']).sort() });
+    for(const component of embedded)runtimeEdges.push({ref:component['bom-ref'],dependsOn:[]});
+  }
   for (const file of fileComponents) runtimeEdges.push({ ref: file['bom-ref'], dependsOn: [] });
   runtimeEdges.push({ ref: archiveRef, dependsOn: sort([...runtimeComponents, ...fileComponents].map(item => item['bom-ref'])) });
   const runtimeBom = base('runtime', [...runtimeComponents, ...fileComponents], runtimeEdges);
-  runtimeBom.metadata.properties.push(property('coverage', 'incomplete'), property('coverage-limitations', JSON.stringify(sort(limitations))));
-  runtimeBom.compositions = [{ aggregate: 'incomplete', assemblies: [archiveRef] }];
+  const runtimeCoverage=limitations.size?'incomplete':'complete';
+  runtimeBom.metadata.properties.push(property('coverage', runtimeCoverage), property('coverage-limitations', JSON.stringify(sort(limitations))));
+  runtimeBom.compositions = [{ aggregate: runtimeCoverage, assemblies: [archiveRef] }];
   const buildRoot = lock.packages[''], buildDirect = new Set();
   for (const name of Object.keys({ ...buildRoot.dependencies, ...buildRoot.devDependencies, ...buildRoot.optionalDependencies })) {
     const location = resolveDependency(installed, '', name);
@@ -505,9 +574,11 @@ function generate(options) {
     sourceDateEpoch: Number(epoch), lockSha256: lockHash, archive: { name: artifact.name, sha256: artifact.sha256 },
     inventory: { webpackSha256: sha256(fs.readFileSync(inventoryPath)), retainedWebpack, retainedConcat,
       concat: stats.map(({ name, sha256: digest }) => ({ name, sha256: digest })) },
-    files: artifact.files, coverage: 'incomplete', limitations: sort(limitations) };
+    files: artifact.files, coverage: runtimeCoverage, limitations: sort(limitations) };
   if (verifier) artifactManifest.buildInputs = { verifier: verifier.identity };
   if (matcherBackport) artifactManifest.buildInputs = { ...artifactManifest.buildInputs, matcherBackport };
+  if (globPreparation) artifactManifest.buildInputs = { ...artifactManifest.buildInputs, globPreparation };
+  if (sass) artifactManifest.inventory.sassSha256=sha256(fs.readFileSync(sassPath));
   const result = { 'runtime.cdx.json': runtimeBom, 'build.cdx.json': buildBom, 'artifact-manifest.json': artifactManifest };
   for (const document of Object.values(result)) {
     const encoded = JSON.stringify(document);
@@ -519,7 +590,7 @@ function generate(options) {
 function main(args) {
   const options = {};
   const names = { '--dist': 'dist', '--archive': 'archive', '--archive-sha256': 'archiveSha256',
-    '--webpack-inventory': 'webpackInventory', '--concat-stats': 'concatStats', '--output-dir': 'outputDir', '--source-commit': 'sourceCommit',
+    '--webpack-inventory': 'webpackInventory', '--sass-inventory': 'sassInventory', '--concat-stats': 'concatStats', '--output-dir': 'outputDir', '--source-commit': 'sourceCommit',
     '--verifier-root': 'verifierRoot', '--verifier-manifest-sha256': 'verifierManifestSha256', '--verifier-lock-sha256': 'verifierLockSha256' };
   for (let i = 0; i < args.length; i += 2) { assert.ok(names[args[i]] && args[i + 1], 'unknown or incomplete SBOM argument'); options[names[args[i]]] = args[i + 1]; }
   assert.ok(options.archive && options.outputDir, '--archive and --output-dir are required');
@@ -529,7 +600,7 @@ function main(args) {
   fs.mkdirSync(output, { recursive: true });
   for (const [name, document] of Object.entries(documents)) fs.writeFileSync(path.join(output, name), JSON.stringify(document, null, 2) + '\n');
   console.log(JSON.stringify({ outcome: 'PASS_UI_ARTIFACT_SBOM', runtimeComponents: documents['runtime.cdx.json'].components.length,
-    buildComponents: documents['build.cdx.json'].components.length, coverage: 'incomplete', archiveSha256: documents['artifact-manifest.json'].archive.sha256 }));
+    buildComponents: documents['build.cdx.json'].components.length, coverage: documents['artifact-manifest.json'].coverage, archiveSha256: documents['artifact-manifest.json'].archive.sha256 }));
 }
 
 module.exports = { generate, readTar, sourceHash, sourcePackage, purl, installedPackages, dependencyGraph, verifyArchive, annotateBuildBackport };

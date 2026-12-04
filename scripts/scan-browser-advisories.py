@@ -90,8 +90,30 @@ def verify_archive(sbom, archive):
     if not re.fullmatch(r'[a-f0-9]{64}', expected or '') or digest(archive.read_bytes()) != expected:
         raise ValueError('Archive does not match the browser BOM')
     expected_files = {}
+    embedded = {}
+    for parent in flatten(sbom['components']):
+        children = parent.get('components', [])
+        if any(c.get('bom-ref', '').startswith('embedded-source:') for c in children):
+            names = {'include/' + name + '.js' for name in
+                     ('util', 'webutil', 'websock', 'des', 'keysymdef', 'keyboard', 'input', 'display', 'jsunzip', 'rfb', 'keysym')}
+            if (parent.get('bom-ref') != 'vendor:novnc' or len(children) != 11
+                    or {c.get('bom-ref') for c in children} != {'embedded-source:novnc:' + name for name in names}):
+                raise ValueError('Incomplete embedded source parent/composition')
+            embedded.update({c['bom-ref']: c for c in children})
     for c in flatten(sbom['components']):
         if c.get('type') == 'file':
+            if c.get('bom-ref', '').startswith('embedded-source:'):
+                if (embedded.get(c.get('bom-ref')) is not c or c.get('components')
+                        or props(c).get('pasturestack:embedded-source-container') != 'vendor:novnc'
+                        or c.get('bom-ref') != 'embedded-source:novnc:' + c.get('name', '').removeprefix('vendor/novnc.js#')
+                        or not c.get('name', '').startswith('vendor/novnc.js#include/')
+                        or not re.fullmatch(r'[a-f0-9]{40}', props(c).get('pasturestack:upstream-source-commit', ''))
+                        or len(c.get('hashes', [])) != 1 or c['hashes'][0].get('alg') != 'SHA-256'
+                        or not re.fullmatch(r'[a-f0-9]{64}', c['hashes'][0].get('content', ''))):
+                    raise ValueError('Unidentified embedded source file')
+                continue
+            if c.get('bom-ref') != 'file:' + c.get('name', ''):
+                raise ValueError('Unidentified delivered file')
             hashes = [x['content'] for x in c.get('hashes', []) if x['alg'] == 'SHA-256']
             if len(hashes) != 1 or c['name'] in expected_files:
                 raise ValueError('Missing/duplicate delivered-file hash')

@@ -8,8 +8,9 @@ else
   cd "$(dirname "$CWD")"
 fi
 
-node scripts/apply-minimatch-security-backport.cjs --check
+node scripts/prepare-ui-build-dependencies.cjs --check
 node --test scripts/test-ui-minimatch-compat.js
+node --test scripts/test-ui-sass-inventory.cjs scripts/test-ui-compiled-template-owner.cjs scripts/test-ui-novnc-composition.cjs scripts/test-ui-terser-security.cjs
 node --test scripts/test-audit-object-display.mjs
 ./scripts/check-modernization-blockers
 ./scripts/check-ui-ember-api-store-fetch-upgrade

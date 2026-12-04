@@ -75,7 +75,7 @@ build_inside_container() {
   verifier_manifest_sha=$(sha256sum tools/sbom-verifier/package.json | awk '{print $1}')
   verifier_lock_sha=$(sha256sum tools/sbom-verifier/package-lock.json | awk '{print $1}')
   npm ci --ignore-scripts --no-audit --no-fund
-  node scripts/apply-minimatch-security-backport.cjs
+  node scripts/prepare-ui-build-dependencies.cjs
   npm ci --prefix tools/sbom-verifier --ignore-scripts --no-audit --no-fund
   npm audit --prefix tools/sbom-verifier --audit-level=low
   schema_dir="$PWD/tools/sbom-verifier/schemas"
@@ -94,6 +94,7 @@ build_inside_container() {
       | sha256sum --check
   )
   node --test scripts/test-ui-sbom.js scripts/test-ui-build-module-boundary.js scripts/test-ui-webpack-inventory.js scripts/test-ui-finalize-webpack-inventory.js scripts/test-ui-build-dependency-security.js
+  node --test scripts/test-ui-sass-inventory.cjs scripts/test-ui-compiled-template-owner.cjs scripts/test-ui-novnc-composition.cjs scripts/test-ui-terser-security.cjs scripts/test-ui-minimatch-compat.js
   node --test scripts/test-ui-ec2-proxy.mjs
   node scripts/test-ai-collaboration-ui.js --filter=initialization
   python3 -B scripts/test-ui-builder-inventory.py
@@ -109,7 +110,7 @@ build_inside_container() {
     export CONCAT_STATS=1
     export CONCAT_STATS_PATH="$PWD/build/security-browser/concat-stats"
     export PASTURESTACK_MODULE_INVENTORY=1
-    node scripts/apply-minimatch-security-backport.cjs --check
+    node scripts/prepare-ui-build-dependencies.cjs --check
     ./node_modules/.bin/ember build --environment production
     write_webmcp_profile dist/webmcp-build.json
     node scripts/finalize-ui-webpack-inventory.js
@@ -122,6 +123,7 @@ build_inside_container() {
     node scripts/generate-ui-sbom.js \
       --dist "$canonical_dist" --archive "$output" \
       --webpack-inventory build/security-browser/webpack-modules.json \
+      --sass-inventory build/security-browser/sass-dependencies.json \
       --concat-stats build/security-browser/concat-stats \
       --verifier-root tools/sbom-verifier \
       --verifier-manifest-sha256 "$verifier_manifest_sha" --verifier-lock-sha256 "$verifier_lock_sha" \
@@ -154,6 +156,7 @@ build_inside_container() {
     cp "$work_root/web-console-a.tar.gz.sbom/$document" "$output_dir/web-console-${package_version}-$document"
   done
   cp build/security-browser/webpack-modules.json "$output_dir/browser-webpack-modules.json"
+  cp build/security-browser/sass-dependencies.json "$output_dir/browser-sass-dependencies.json"
   tar -czf "$output_dir/browser-concat-stats.tar.gz" -C build/security-browser/concat-stats .
   local release_name
   release_name=$(basename "$release_asset")
