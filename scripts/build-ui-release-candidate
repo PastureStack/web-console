@@ -99,10 +99,9 @@ build_inside_container() {
   node scripts/test-ai-collaboration-ui.js --filter=initialization
   python3 -B scripts/test-ui-builder-inventory.py
   python3 -B scripts/test-ui-builder-boundary.py
-  if [[ "$VALIDATION_SCOPE" = sbom ]]; then
-    bash scripts/check-ui-critical-high-dependencies
-    node scripts/check-ui-npm-audit.js
-  fi
+  bash scripts/check-ui-critical-high-dependencies
+  node scripts/check-ui-npm-audit.js --evidence-dir "$output_dir/build-npm-audit"
+  node --test scripts/test-ui-npm-audit.js
 
   build_candidate() {
     local output=$1 canonical_dist

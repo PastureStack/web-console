@@ -185,6 +185,8 @@ jobs:
             cp "$producer_output/$asset" "$RUNNER_TEMP/$asset"
           done
           release_asset="$RUNNER_TEMP/web-console-${package_version}.tar.gz"
+          cp "$producer_output/build-npm-audit/npm-audit-raw.json" "$RUNNER_TEMP/browser-build-npm-audit-raw.json"
+          cp "$producer_output/build-npm-audit/npm-audit-qualification.json" "$RUNNER_TEMP/browser-build-npm-audit-qualification.json"
           printf 'package_version=%s\nrelease_asset=%s\n' \
             "$package_version" "$release_asset" >>"$GITHUB_OUTPUT"
 
@@ -223,6 +225,8 @@ jobs:
             ${{ runner.temp }}/web-console-${{ steps.build.outputs.package_version }}-webmcp.json
             ${{ runner.temp }}/web-console-${{ steps.build.outputs.package_version }}-sbom.sha256
             ${{ runner.temp }}/builder-host-inventory.json
+            ${{ runner.temp }}/browser-build-npm-audit-raw.json
+            ${{ runner.temp }}/browser-build-npm-audit-qualification.json
             ${{ runner.temp }}/builder-brotli-security.json
             ${{ runner.temp }}/builder-container-inventory-before.json
             ${{ runner.temp }}/builder-container-inventory-after.json

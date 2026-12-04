@@ -311,7 +311,7 @@ function runNpm(invocation, options, runner, platform) {
   }
 }
 
-function runAudit(repoRoot, runner = spawnSync, platform = process.platform, clock = () => new Date()) {
+function runAudit(repoRoot, runner = spawnSync, platform = process.platform, clock = () => new Date(), onRaw = () => {}) {
   let lock, pending;
   try {
     lock = JSON.parse(fs.readFileSync(path.join(repoRoot, 'package-lock.json'), 'utf8'));
@@ -337,6 +337,7 @@ function runAudit(repoRoot, runner = spawnSync, platform = process.platform, clo
   if (!result || result.error || result.signal || ![0, 1].includes(result.status))
     return { ok: false, outcome: 'FAIL_CLOSED', totals: null, failureCode: 'NPM_EXIT_OR_NETWORK_ERROR' };
   let audit;
+  onRaw(result.stdout);
   try { audit = JSON.parse(result.stdout); }
   catch (_) { return { ok: false, outcome: 'FAIL_CLOSED', totals: null, failureCode: 'NPM_JSON_INVALID' }; }
   const decision = evaluateAudit({ audit, lock, pending, now: clock(), npmExitCode: result.status });
@@ -390,7 +391,16 @@ function qualifyLowerAdvisories(audit, lock, proof) {
 
 module.exports = { exactVia, evaluateAudit, qualifyLowerAdvisories, validatePending, validateReviewedImports, readReviewedSources, npmInvocation, runAudit };
 if (require.main === module) {
-  const result = runAudit(path.resolve(__dirname, '..'));
+  const args=process.argv.slice(2);
+  let directory;
+  if(args.length) {
+    if(args.length!==2||args[0]!=='--evidence-dir')throw Error('AUDIT_EVIDENCE_ARGUMENTS_REQUIRED');
+    directory=path.resolve(args[1]);fs.mkdirSync(directory);
+  }
+  const result = runAudit(path.resolve(__dirname, '..'),spawnSync,process.platform,()=>new Date(),raw=>{
+    if(directory)fs.writeFileSync(path.join(directory,'npm-audit-raw.json'),raw,{flag:'wx'});
+  });
+  if(directory)fs.writeFileSync(path.join(directory,'npm-audit-qualification.json'),JSON.stringify(result,null,2)+'\n',{flag:'wx'});
   console.log(JSON.stringify(result));
   process.exitCode = result.ok ? 0 : 1;
 }

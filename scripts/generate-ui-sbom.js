@@ -412,6 +412,12 @@ function generate(options) {
       assert.ok(generated && ['ember-auto-import','webpack'].includes(generated.owner)
         && /^[a-f0-9]{64}$/.test(generated.sha256||'')
         && ['entry-source','compilation-asset'].includes(generated.hashKind),'Unknown generated Webpack source identity');
+      if(raw.startsWith('generated:webpack-runtime/')) {
+        const name=raw.slice('generated:webpack-runtime/'.length);
+        assert.ok(generated.owner==='webpack' && generated.hashKind==='compilation-asset' && generated.name===name
+          && generated.sha256===(inventory.webpackAssetSHA256||inventory.assetSHA256)[name],'Generated Webpack runtime asset binding mismatch');
+      } else assert.ok(generated.owner==='ember-auto-import' && generated.hashKind==='entry-source'
+        && raw==='generated:entry/'+generated.name,'Generated Auto Import entry identity mismatch');
       addNpm(byName(generated.owner),raw+'#sha256='+generated.sha256);return;
     }
     if (raw === '<generated-or-owned>' && phase === 'webpack') {
