@@ -101,7 +101,8 @@ build_inside_container() {
   python3 -B scripts/test-ui-builder-boundary.py
   bash scripts/check-ui-critical-high-dependencies
   node scripts/check-ui-npm-audit.js --retain-evidence
-  cp -r build/security-audit "$output_dir/build-npm-audit"
+  cp build/security-audit/npm-audit-raw.json "$output_dir/browser-build-npm-audit-raw.json"
+  cp build/security-audit/npm-audit-qualification.json "$output_dir/browser-build-npm-audit-qualification.json"
   node --test scripts/test-ui-npm-audit.js
 
   build_candidate() {
