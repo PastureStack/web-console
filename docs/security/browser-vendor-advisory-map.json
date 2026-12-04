@@ -76,7 +76,7 @@
       "ref": "vendor:novnc",
       "sourceSetSha256": "41240ff304707acd1283f3867fedb2b3710b9632a06c6c0288e5d137dc5763ab",
       "upstreamVersion": "0.5.1",
-      "scope": "Historical browser core derived from official v0.5.1: nine embedded files match after boundary trimming, util.js log redaction and webutil.js newline handling are the only two module diffs. Related npm advisory lookup does not assert an npm archive was installed.",
+      "scope": "Historical browser core derived from official v0.5.1: nine embedded files match after boundary trimming, util.js log redaction and webutil.js newline handling are the only two module diffs. Related npm advisory lookup does not assert an npm archive was installed. New producers model the eleven retained source modules and distinct licenses; immutable historical BOM inventory limits remain unchanged. KVM runtime acceptance is separate and deferred.",
       "upstreamEvidence": [
         "https://github.com/novnc/noVNC/tree/fc00821eba469641c6c94706726c3d78e46460a2",
         "https://github.com/novnc/noVNC/commit/6048299a138e078aed210f163111698c8c526a13"
@@ -88,8 +88,7 @@
         },
         "version": "0.5.1"
       },
-      "kind": "related-upstream-npm",
-      "remainingGap": "The old combined core still lacks separate embedded-module BOM identities/license composition. KVM runtime acceptance is deferred; package lookup does not close that gap."
+      "kind": "related-upstream-npm"
     },
     {
       "ref": "vendor:lato",
