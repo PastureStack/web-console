@@ -45,6 +45,28 @@ records the upstream comparisons and six font name tables.
 
 ## Current qualified scope
 
+Web Console 1.6.250's original archive SHA-256 is
+`6702f1f7a79305517a46a6b6c4975548f756b4ed4fb262d166ad037751c1e413`;
+runtime BOM SHA-256 is
+`81d38e6cef4f57a4d3cbcde3d92399fa37075a7ec69509d4ddf383f0f64e6d35`.
+The successful immutable producer [47335442125](https://github.com/PastureStack/web-console/actions/runs/47335442125)
+verified all 126 delivered files and answered 101 advisory queries. Its runtime
+source inventory is complete, including eleven embedded noVNC modules, actual
+Sass compiler sources, generated Webpack owners and the selected compiled
+pagination template. The four theme/RTL CSS outputs are byte-identical to 1.6.249.
+
+Advisory-index coverage remains incomplete for Lato and exhaustive
+PositionCalculator repository indexing. The three related-upstream findings
+below remain raw; their reviewed source applicability is not a patched-version
+claim. The original build npm report retains 10 Moderate meta-package findings
+rooted in two exact, byte-verified official Minimatch source backports. Glob and
+Terser use official fixed releases. Raw and qualified reports are published
+separately; none of these build packages is represented as an unmodified newer
+npm package. Ruby is absent before and after the isolated Node release producer;
+the hosted runner's separate SDK inventory remains separately scoped.
+
+## Historical 1.6.246 evidence
+
 Web Console 1.6.246's original archive SHA-256 is
 `43fbf48ac556d9f798aed6d8f132c4f1fd5f906c561efd7d4dbd4a4ac2576eec`;
 runtime BOM SHA-256 is
