@@ -10,7 +10,7 @@ history, authorship, licenses, and dependency notices.
 
 ## Current component
 
-[Web Console **1.6.249**](https://github.com/PastureStack/web-console/releases/tag/1.6.249)
+[Web Console **1.6.250**](https://github.com/PastureStack/web-console/releases/tag/1.6.250)
 uses exact managed image versions and the packaged upgrade recommendation. A
 stale creation default cannot offer a downgrade or conceal a newer packaged
 release. Image-only submissions re-read the current service before persistence
@@ -23,8 +23,11 @@ The optional [Bridge **0.2.37**](https://github.com/PastureStack/web-console/rel
 keeps its existing wire contract. Deploy through the
 [Server guide](https://github.com/PastureStack/server#quick-start).
 
-See the [release note](docs/releases/web-console-1.6.249.md) for the affected
-native lifecycle and the focused test scope.
+This release updates the affected build dependencies and records actual Sass,
+Webpack and embedded noVNC source ownership in the artifact SBOM. Source
+inventory and advisory-index completeness remain separate claims.
+See the [release note](docs/releases/web-console-1.6.250.md) and
+[browser coverage boundaries](docs/security/browser-advisories.md).
 
 ## Features and operator guides
 
@@ -122,7 +125,7 @@ Use the supported toolchain in [COMPATIBILITY.md](COMPATIBILITY.md):
 
 ```sh
 npm ci --ignore-scripts
-node scripts/apply-minimatch-security-backport.cjs
+node scripts/prepare-ui-build-dependencies.cjs
 npm run build -- --environment=production
 npm test
 ```

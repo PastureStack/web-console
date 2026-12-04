@@ -136,6 +136,47 @@ function checkGraph(bom) {
   }
 }
 
+function tracedFixture(f) {
+  delete f.manifest.components[1].coverage;
+  f.manifest.components[1].advisoryCoverage='No automated advisory index for this font';
+  write(f.root,'docs/security/ui-vendor-components.json',f.manifest);
+  f.webpack.modules=f.webpack.modules.filter(s=>s!=='<generated-or-owned>');
+  f.webpack.assetModules['runtime.js']=f.webpack.modules;
+  write(f.root,'build/security-browser/webpack-modules.json',f.webpack);
+  const compilations=['app-light.scss','app-dark.scss'].map(entry=>{
+    const file='app/styles/'+entry;write(f.root,file,'body { color: black; }');
+    return {entry,cssSha256:digest('body { color: black; }'),sources:[{path:file,sha256:sourceHash(path.join(f.root,file))}]};
+  });
+  const css=['assets/ui-dark.css','assets/ui-dark.rtl.css','assets/ui-light.css','assets/ui-light.rtl.css'];
+  for(const name of css) {f.files[name]='body { color: black; }';write(f.root,'dist/'+name,f.files[name]);}
+  const trace={schemaVersion:1,lockSha256:f.webpack.lockSha256,compilations,
+    finalProductionStage:'ember-production-post-processing-before-packaging',
+    finalAssetSHA256:Object.fromEntries(css.map(name=>[name,digest(f.files[name])]))};
+  f.options.sassInventory=path.join(f.root,'build/security-browser/sass-dependencies.json');
+  write(f.root,'build/security-browser/sass-dependencies.json',trace);repack(f);return trace;
+}
+
+test('actual Sass and identified module inputs close inventory while retaining advisory index boundaries',f=>{
+  tracedFixture(f);const out=generate(f.options),bom=out['runtime.cdx.json'];
+  assert.equal(out['artifact-manifest.json'].coverage,'complete');assert.equal(bom.compositions[0].aggregate,'complete');
+  assert.ok(out['artifact-manifest.json'].inventory.sassSha256);
+  assert.ok(bom.components.find(c=>c['bom-ref']==='vendor:font').properties.some(p=>p.name==='pasturestack:advisory-index-limitation'));
+});
+test('actual Sass source and final output changes cannot be accepted as complete inventory',f=>{
+  const trace=tracedFixture(f);trace.finalAssetSHA256['assets/ui-light.css']='0'.repeat(64);
+  write(f.root,'build/security-browser/sass-dependencies.json',trace);
+  assert.throws(()=>generate(f.options),/Delivered CSS/);
+  trace.finalAssetSHA256['assets/ui-light.css']=digest(f.files['assets/ui-light.css']);
+  trace.compilations[0].sources[0].sha256='0'.repeat(64);
+  write(f.root,'build/security-browser/sass-dependencies.json',trace);
+  assert.throws(()=>generate(f.options),/Sass dependency changed/);
+});
+test('unknown generated Webpack identity fails instead of becoming first-party',f=>{
+  f.webpack.assetModules['runtime.js'].push('generated:entry/unknown.cjs');
+  write(f.root,'build/security-browser/webpack-modules.json',f.webpack);
+  assert.throws(()=>generate(f.options),/Unknown generated Webpack/);
+});
+
 test('runtime uses observed npm including dev, nested namespace, alias, vendor and font', f => {
   const output = generate(f.options), runtime = output['runtime.cdx.json'], build = output['build.cdx.json'];
   const npm = runtime.components.filter(c => c['bom-ref'].startsWith('npm:'));

@@ -59,6 +59,23 @@ function finalize(root = path.resolve(__dirname, '..')) {
   const finalized = { ...inventory, webpackAssetSHA256: { ...originalHashes },
     assetSHA256: finalHashes, finalProductionStage: STAGE };
   fs.writeFileSync(inventoryFile, JSON.stringify(finalized, null, 2) + '\n');
+  const sassFile=path.join(root,'build/security-browser/sass-dependencies.json');
+  let descriptor;
+  try {descriptor=fs.openSync(sassFile,fs.constants.O_RDWR|(fs.constants.O_NOFOLLOW||0));}
+  catch(error) {if(error.code!=='ENOENT')throw error;}
+  if(descriptor!==undefined) try {
+    assert.ok(fs.fstatSync(descriptor).isFile(),'Sass inventory must be a regular file');
+    const sass=JSON.parse(fs.readFileSync(descriptor,'utf8'));
+    assert.equal(sass.lockSha256,inventory.lockSha256,'Sass inventory lock drift');
+    sass.finalAssetSHA256={};
+    for(const theme of ['light','dark'])for(const suffix of ['','.rtl']) {
+      const file='assets/ui-'+theme+suffix+'.css';
+      sass.finalAssetSHA256[file]=hash(fs.readFileSync(checkedFile(root,'dist/'+file)));
+    }
+    sass.finalProductionStage=STAGE;
+    const bytes=Buffer.from(JSON.stringify(sass,null,2)+'\n');
+    fs.ftruncateSync(descriptor,0);fs.writeSync(descriptor,bytes,0,bytes.length,0);
+  } finally {fs.closeSync(descriptor);}
   return finalized;
 }
 

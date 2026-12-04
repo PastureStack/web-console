@@ -53,7 +53,14 @@ test('all affected installed matcher nodes and direct edges use the verified sou
       edges++;
     }
   }
-  assert.ok(affected >= 9 && edges >= 9, 'the actual lock/edge closure must be exercised');
+  assert.equal(affected,6,'the reviewed lock has six legacy matcher copies after removing Glob 9/10/13');
+  assert.equal(edges,9,'all nine remaining direct edges to the six shared legacy matcher copies must be exercised');
+  assert.deepEqual(proof.packages,[
+    'node_modules/@ember-tooling/blueprint-model/node_modules/minimatch',
+    'node_modules/@ember/app-blueprint/node_modules/minimatch',
+    'node_modules/broccoli-funnel/node_modules/minimatch',
+    'node_modules/ember-cli-htmlbars/node_modules/walk-sync/node_modules/minimatch',
+    'node_modules/ember-cli/node_modules/minimatch','node_modules/testem/node_modules/minimatch']);
 });
 
 test('CommonJS and ESM retain matchOne, makeRe and RegExp set entries', async () => {
@@ -111,23 +118,44 @@ test('the installed glob default wrapper uses the official raw entry and the bou
   const glob = require('glob');
   assert.equal(glob.default, glob);
   assert.equal(glob.__esModule, undefined);
-  // glob 13 does not forward braceExpandMax. Observe the actual external
-  // class instead of claiming an unsupported glob option reaches minimatch.
-  const globMatcher = ownerRequire('glob-real')('minimatch').Minimatch;
-  const preprocessing = globMatcher.prototype.firstPhasePreProcess;
-  let calls = 0;
-  globMatcher.prototype.firstPhasePreProcess = function(...args) {
-    calls++;
-    return preprocessing.apply(this, args);
-  };
-  try { new glob.Glob(pattern, { optimizationLevel: 2 }); }
-  finally { globMatcher.prototype.firstPhasePreProcess = preprocessing; }
-  assert.ok(calls > 0, 'the default wrapper must use the verified external matcher');
-  assert.ok(require.cache[require.resolve('glob-real/raw')]);
-  assert.equal(require.cache[require.resolve('glob-real')], undefined, 'the embedded unpatched default bundle must not execute');
+  assert.equal(require('glob/package.json').version,'14.0.6');
+  const directory=path.dirname(require.resolve('glob/package.json'));
+  assert.ok(require.cache[path.join(directory,'dist/commonjs/index.js')]);
+  assert.equal(require.cache[path.join(directory,'dist/commonjs/index.min.js')],undefined,'opaque bundled dependencies must not execute');
+  const globRequire=ownerRequire('glob');
+  assert.equal(globRequire('minimatch/package.json').version,'11.0.10');
+  assert.ok(require.cache[globRequire.resolve('minimatch')],'actual raw entry resolves its separately locked matcher');
   fixture(directory => assert.deepEqual(glob.sync('**/*.js', { cwd: directory })
     .map(value => value.replace(/\\/g, '/')).sort(), ['a.js', 'sub/c.js']));
 });
+
+test('official escape fixes keep POSIX and Windows literals inside their intended boundary',async()=>{
+  const esm=await import(pathToFileURL(path.join(path.dirname(matcherPath),'dist/esm/index.js')).href);
+  for(const implementation of [matcher,esm])for(const windowsPathsNoEscape of [false,true]) {
+    const options={windowsPathsNoEscape,magicalBraces:true};
+    for(const input of ['!secret.txt','#notes.md','x{a,b}']) {
+      const escaped=implementation.escape(input,options);
+      assert.equal(implementation.minimatch(input,escaped,options),true);
+      assert.equal(implementation.minimatch('unrelated.txt',escaped,options),false);
+      assert.equal(implementation.unescape(escaped,options),input);
+    }
+  }
+  for(const implementation of [matcher,esm]) {
+    const escaped=implementation.escape('x\\*');
+    assert.equal(implementation.minimatch('x\\*.js',escaped+'.{js,ts}',{platform:'linux'}),true);
+    assert.equal(implementation.minimatch('x\\anything.js',escaped+'.{js,ts}',{platform:'linux'}),false);
+    const proof=JSON.parse(fs.readFileSync(path.join(path.dirname(matcherPath),'backport.json')));
+    assert.ok(proof.cves.includes('CVE-2026-140006'));
+  }
+});
+
+test('Glob ignore amplification and already-aborted traversal are rejected by the actual entry',()=>fixture(directory=>{
+  const glob=require('glob');
+  const hostile=Array.from({length:14},(_,i)=>`**/../x${i}/y${i}`).join('/');
+  assert.throws(()=>glob.sync('*',{cwd:directory,ignore:[hostile],platform:'posix'}),/too many patterns|brace|expansion/i);
+  const controller=new AbortController();controller.abort();
+  assert.throws(()=>glob.sync('**/*',{cwd:directory,signal:controller.signal}),/abort/i);
+}));
 
 test('walk-sync pruning and funnel string/RegExp filters retain their native behavior', () => fixture(directory => {
   const funnelRequire = ownerRequire('broccoli-funnel');

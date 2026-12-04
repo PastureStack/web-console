@@ -23,7 +23,7 @@ package = json.loads(Path("package.json").read_text(encoding="utf-8"))
 dev_deps = package.get("devDependencies", {}) or {}
 if "forever-agent" in dev_deps:
     fail("FOREVER_AGENT_STILL_DECLARED")
-expected_glob = "file:vendor/glob-cjs-default-compat/glob-13.0.6-pasturestack.2.tgz"
+expected_glob = "14.0.6"
 if dev_deps.get("glob") != expected_glob:
     fail("GLOB_VERSION_UNEXPECTED", actual=dev_deps.get("glob"), expected=expected_glob)
 
@@ -46,8 +46,8 @@ else:
         fail("SASS_REPLACEMENT_LOCK_DEV_DEPENDENCIES_DRIFT")
     packages = lock.get("packages", {}) or {}
     glob_pkg = packages.get("node_modules/glob", {})
-    if glob_pkg.get("version") != "13.0.6":
-        fail("GLOB_LOCK_VERSION_UNEXPECTED", actual=glob_pkg.get("version"), expected="13.0.6")
+    if glob_pkg.get("version") != "14.0.6":
+        fail("GLOB_LOCK_VERSION_UNEXPECTED", actual=glob_pkg.get("version"), expected="14.0.6")
     for removed in ["node_modules/request", "node_modules/forever-agent"]:
         if removed in packages:
             fail("DEV_SERVER_REQUEST_RETIREMENT_PACKAGE_REMAINS", package=removed)
@@ -57,7 +57,7 @@ if failures:
     print(f"failure_count={failures}")
     sys.exit(1)
 
-print(f"UI_DEV_SERVER_DEP_CLEANUP_OK glob=13.0.6 direct_forever_agent=removed lockfile={lock_path} package_count={package_count}")
+print(f"UI_DEV_SERVER_DEP_CLEANUP_OK glob=14.0.6 direct_forever_agent=removed lockfile={lock_path} package_count={package_count}")
 print("The no-publish Ember dev-server path no longer carries forever-agent/request in the active lock and uses the current glob sync API compatibility shim.")
 print("failure_count=0")
 PY

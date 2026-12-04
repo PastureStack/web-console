@@ -9,6 +9,16 @@ const path = require('node:path');
 const { finalize, STAGE } = require('./finalize-ui-webpack-inventory');
 const hash = bytes => crypto.createHash('sha256').update(bytes).digest('hex');
 
+test('Sass final binding uses four actual CSS files and updates its opened file deterministically',()=>fixture(({root,inventory})=>{
+  const file=path.join(root,'build/security-browser/sass-dependencies.json');
+  fs.writeFileSync(file,JSON.stringify({schemaVersion:1,lockSha256:inventory.lockSha256,compilations:[]}));
+  const names=['ui-light.css','ui-light.rtl.css','ui-dark.css','ui-dark.rtl.css'];
+  for(const name of names)fs.writeFileSync(path.join(root,'dist/assets',name),name);
+  finalize(root);const first=fs.readFileSync(file),result=JSON.parse(first);
+  for(const name of names)assert.equal(result.finalAssetSHA256['assets/'+name],hash(name));
+  assert.equal(result.finalProductionStage,STAGE);finalize(root);assert.deepEqual(fs.readFileSync(file),first);
+}));
+
 function fixture(run) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ui-final-webpack-'));
   const file = path.join(root, 'build/security-browser/webpack-modules.json');

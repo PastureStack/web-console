@@ -1,0 +1,8 @@
+{
+  "producer": "25a2ec9d65a490a38905fe2f5f2e2f25b480e064",
+  "version": "1.6.249",
+  "artifactId": 15758636384,
+  "path": "./1-ui.js/ui/templates/components/page-numbers.js",
+  "sha256": "034b60cd42b3f92a108c3af5a922e52c6bad6a54b17a508d4ca89237b38650c2",
+  "scope": "Actual published producer template output; source-owner regression fixture only"
+}

@@ -34,7 +34,10 @@ docker run --rm \
     cp scripts/node24-lock-smoke.js "$tmpdir/node24-lock-smoke.js"
     mkdir -p "$tmpdir/scripts" "$tmpdir/vendor/minimatch-security-backport"
     cp scripts/apply-minimatch-security-backport.cjs "$tmpdir/scripts/apply-minimatch-security-backport.cjs"
-    cp vendor/minimatch-security-backport/minimatch-10.2.6-pasturestack.1.tgz "$tmpdir/vendor/minimatch-security-backport/"
+    cp scripts/prepare-ui-build-dependencies.cjs scripts/prepare-glob-security-entry.cjs "$tmpdir/scripts/"
+    mkdir -p "$tmpdir/lib"
+    cp lib/glob-callback-default-entry.cjs.template "$tmpdir/lib/"
+    cp vendor/minimatch-security-backport/minimatch-10.2.6-pasturestack.2.tgz "$tmpdir/vendor/minimatch-security-backport/"
     mkdir -p "$tmpdir/tests/unit/vendor"
     cp tests/unit/vendor/api-store-create-order-test.js "$tmpdir/tests/unit/vendor/api-store-create-order-test.js"
     mkdir -p "$tmpdir/public/licenses"
@@ -70,7 +73,7 @@ docker run --rm \
     npm install --global --ignore-scripts --no-audit --no-fund npm@12.0.2 >/dev/null
     test "$(npm --version)" = 12.0.2
     npm ci --ignore-scripts --no-audit --no-fund
-    node scripts/apply-minimatch-security-backport.cjs
+    node scripts/prepare-ui-build-dependencies.cjs
     ./node_modules/.bin/ember --version
     ./node_modules/.bin/testem --version
     node node24-lock-smoke.js

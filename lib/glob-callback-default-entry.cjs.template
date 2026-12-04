@@ -1,0 +1,19 @@
+"use strict";
+// Prepared inside the official Glob package; use its observable raw modules.
+const modernGlob = require("./dist/commonjs/index.js");
+const source = modernGlob && modernGlob.default && typeof modernGlob.default.hasMagic === "function"
+  ? modernGlob.default : modernGlob;
+function api(pattern, options, callback) {
+  if (typeof options === "function") { callback = options; options = undefined; }
+  const promise = source.glob(pattern, options);
+  if (typeof callback === "function") {
+    return promise.then(matches => { callback(null, matches); return matches; },
+      error => { callback(error); throw error; });
+  }
+  return promise;
+}
+for (const key of Reflect.ownKeys(source)) {
+  if (key !== "__esModule") Object.defineProperty(api, key, Object.getOwnPropertyDescriptor(source, key));
+}
+Object.defineProperty(api, "default", {enumerable:false, configurable:true, value:api});
+module.exports = api;

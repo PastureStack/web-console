@@ -59,7 +59,7 @@ and one exact Git commit. All raw findings remain in the report.
 | Bootswatch Cosmo | Modified 3.3.1 Sass; integrity-verified upstream npm archive | Local Sass adaptations are not the entire upstream package |
 | Lucide outlines | lucide-static 1.25.0 source manifest; upstream npm lookup | Generated font also includes first-party artwork |
 | PositionCalculator | 1.1.2, exact upstream dist file, Git commit query | OSV does not attest exhaustive repository indexing |
-| noVNC | Modified 0.5.1 core; related upstream advisory lookup | Embedded-module BOM/license composition remains incomplete; KVM acceptance remains separate |
+| noVNC | Modified 0.5.1 core; related upstream advisory lookup | New producers model all eleven retained source modules and licenses; KVM acceptance remains separate |
 | Lato | All six fonts identify 1.104 and SIL OFL | Automated vulnerability-index coverage is unknown |
 
 The generator now records the established noVNC, Cosmo and Lato identities for
@@ -78,14 +78,21 @@ scoped applicability conclusions, not patched package versions or a blanket
 exception for future JavaScript changes. Preserve the raw matches and check
 the exact delivered module/source evidence before reusing a disposition.
 
-## Open inventory work
+## Instrumented producers
 
-Full coverage remains **incomplete**. Besides the vendor boundaries above,
-the original producer still uses fixed reviewed Sass inputs rather than a
-compiler import trace, retains a generated/first-party Webpack sentinel, and
-conservatively attributes shared addon app-tree modules to multiple owners.
-These require producer instrumentation and new artifact evidence. They are not
-closed by a fresh advisory query or by changing a composition flag to complete.
+From 1.6.250 the producer traces actual Dart Sass loaded sources and binds both
+themes and RTL final CSS files, identifies actual Webpack entry/runtime owners,
+and compares the real compiled template block to select a unique addon owner.
+The noVNC source-module BOM includes module hashes, upstream commit and retained
+MPL, Zlib and DES notices. The compiler sidecar is retained as
+`browser-sass-dependencies.json`; unknown sources still fail or retain an explicit
+inventory limitation. Historical BOMs and their incomplete status are immutable.
+
+`pasturestack:coverage` describes source inventory only. Advisory-index gaps stay
+in `coverage.json.remainingGaps`; `fullCoverage` remains false when any exist,
+even if the actual archive's source inventory is complete. Lato and exhaustive
+PositionCalculator repository indexing remain external lookup boundaries.
+No zero-match query is a blanket safety claim.
 
 No runtime JavaScript, styles, login/session behavior, API authorization or
 service image is changed by these lookup tools and provenance corrections.

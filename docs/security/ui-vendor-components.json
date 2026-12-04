@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "description": "Reviewed browser source ownership; hashes use LF-normalized text and raw binary. Snapshot identifiers are not asserted upstream releases.",
   "guards": {
-    "ember-cli-build.js": "e101dad98a75c9f7a146244837ab039294dbbe49857042eda4425c9203312ff7",
+    "ember-cli-build.js": "371bd6472debe337b24c75586128db007b845b7bd95ec2f1ad2a2aec4c94bbcf",
     "app/styles/app-light.scss": "5135dcf2d7257ba4ae59676243fbd46dc50f0e71e048f9ad83f9f3879d1eeb67",
     "app/styles/app-dark.scss": "2a7df97325751ab28c9ba439b46a67407b24107e9f588eb7d6d478f319bd42d0"
   },
@@ -115,7 +115,7 @@
         "vendor/novnc.js": "536fcf482b2c30d9368d4cb5aaf0b049200fc7a5c51817d34d53e47dbe0b8ca4"
       },
       "provenance": "The 11 embedded core files are derived from noVNC v0.5.1 (fc00821eba469641c6c94706726c3d78e46460a2). Nine match after boundary trimming; util.js log redaction and webutil.js newline handling are the two reviewed differences. See docs/security/browser-vendor-provenance.json.",
-      "coverage": "The upstream core release is identified, but separate embedded-module identities and license composition remain incomplete; related-upstream advisory lookup is not an installed npm-package identity.",
+      "advisoryCoverage": "Related-upstream advisory lookup does not assert an unmodified installed npm package. Eleven embedded source modules have independent hashes, upstream evidence and retained license declarations.",
       "version": "0.5.1-pasturestack-snapshot",
       "modified": true
     },
@@ -141,7 +141,7 @@
         "vendor/lato/lato-v11-latin-regular.woff2": "47a3e3b64cffe3ff820ebe554ac4df940da5ed469eaddbbc13bdd3b0b1eb4479"
       },
       "provenance": "All six shipped WOFF/WOFF2 name tables identify Version 1.104; Western+Polish opensource and the SIL OFL license URL. Official Lato FONTLOG/OFL confirm the font family license. The inherited directory Apache notice does not apply to the font bytes. See docs/security/browser-vendor-provenance.json.",
-      "coverage": "Version and font license are established, but no supported automated vulnerability-index identity is established for the font bytes.",
+      "advisoryCoverage": "Version and font license are established, but no supported automated vulnerability-index identity is established for the font bytes.",
       "version": "1.104",
       "license": "OFL-1.1"
     },

@@ -73,7 +73,7 @@ function expectMissing(name) {
 }
 
 function expectModernGlobDevServerPath() {
-  expectPackageJsonVersion("glob", "13.0.6");
+  expectPackageJsonVersion("glob", "14.0.6");
   const glob = require("glob");
   if (glob.__esModule) {
     fail("glob CJS compatibility wrapper must not expose __esModule");
@@ -90,15 +90,15 @@ function expectModernGlobDevServerPath() {
   if (!portableMatches.includes("vendor/novnc.js")) {
     fail("glob modern sync smoke did not find vendored UI files");
   }
-  console.log("glob-dev-server-smoke-ok version=13.0.6");
+  console.log("glob-dev-server-smoke-ok version=14.0.6");
 }
 
 function expectModuleResolverGlobCompat() {
   const ownerDir = path.dirname(require.resolve("babel-plugin-module-resolver/package.json"));
   const globPath = require.resolve("glob", { paths: [ownerDir] });
   const globInfo = packageInfoFromResolved(globPath, "babel-plugin-module-resolver glob");
-  if (globInfo.version !== "9.3.5") {
-    fail(`babel-plugin-module-resolver declared glob version ${globInfo.version} != 9.3.5`);
+  if (globInfo.version !== "14.0.6") {
+    fail(`babel-plugin-module-resolver resolved glob version ${globInfo.version} != fixed 14.0.6`);
   }
 
   const glob = require(globPath);
@@ -118,7 +118,7 @@ function expectModuleResolverGlobCompat() {
     fail(`babel-plugin-module-resolver glob normalize smoke failed: ${JSON.stringify(normalized)}`);
   }
 
-  console.log(`module-resolver-glob-smoke-ok version=9.3.5 roots=${normalized.root.length}`);
+  console.log(`module-resolver-glob-smoke-ok version=14.0.6 roots=${normalized.root.length}`);
 }
 
 function expectBodyRawBodyOverride() {

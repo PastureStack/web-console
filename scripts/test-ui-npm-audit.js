@@ -14,6 +14,25 @@ const now = new Date(pending.reviewedAt);
 const reviewExpiry = new Date(pending.reviewUntil + 'T00:00:00Z');
 const runAudit = (repoRoot, runner, platform = process.platform) => actualRunAudit(repoRoot, runner, platform, () => now);
 const dependencyCounts = { prod: 8, dev: 1454, optional: 18, peer: 1, peerOptional: 0, total: 1477 };
+test('lower-severity qualification binds every direct cause to verified source bytes without changing raw findings', () => {
+  const {qualifyLowerAdvisories} = require('./check-ui-npm-audit');
+  const packages=['node_modules/ember-cli/node_modules/minimatch'];
+  const proof={status:'MINIMATCH_SOURCE_BACKPORT_VERIFIED',runtimePatch:false,
+    archiveSha256:'592383262d3b5b6ac09372dcdd4306e90df73b5112020fa92a0968d5e3c65ae9',
+    packages,cves:['CVE-2026-118764','CVE-2026-140006']};
+  const audit={vulnerabilities:{minimatch:{severity:'moderate',nodes:packages,via:[{
+    name:'minimatch',dependency:'minimatch',severity:'moderate',
+    url:'https://github.com/advisories/GHSA-c859-jr93-m5j4',range:'>=7.4.0 <=11.0.7'}]}}};
+  const before=JSON.stringify(audit), qualified=qualifyLowerAdvisories(audit,lock,proof);
+  assert.equal(qualified.qualifiedMetaPackageCount,1);assert.equal(JSON.stringify(audit),before);
+  for(const alter of [p=>p.archiveSha256='0'.repeat(64),p=>p.packages=[],p=>p.runtimePatch=true]) {
+    const bad=clone(proof);alter(bad);assert.throws(()=>qualifyLowerAdvisories(audit,lock,bad));
+  }
+  const unknown=clone(audit);unknown.vulnerabilities.minimatch.via[0].url='https://github.com/advisories/GHSA-aaaa-bbbb-cccc';
+  assert.throws(()=>qualifyLowerAdvisories(unknown,lock,proof),/UNREGISTERED/);
+  const wrong=clone(audit);wrong.vulnerabilities.minimatch.nodes=['node_modules/minimatch'];
+  assert.throws(()=>qualifyLowerAdvisories(wrong,lock,proof),/UNREGISTERED/);
+});
 const knownVia = {
   braces: [{ source: 1240992, name: 'braces', dependency: 'braces',
     title: 'braces vulnerable to stack-exhaustion denial of service through deeply nested patterns',
