@@ -123,6 +123,16 @@ export default Service.extend(Evented, {
       if ( generation !== access.captureGeneration() ) { return []; }
       return this.get('userStore').find('setting', null, {
         url: 'setting', forceReload: true, filter: {all: 'false'},
+      }).then((settings) => {
+        if ( generation !== access.captureGeneration() ) { return []; }
+        // Classic computed consumers observe the dynamic normalized key, not
+        // the underlying ActiveSetting value. A read must notify it just as a
+        // successful settings save does; refreshing the store alone is stale.
+        settings.forEach((setting) => {
+          let name = setting && typeof setting.get === 'function' ? setting.get('name') : setting && setting.name;
+          if ( typeof name === 'string' ) { this.notifyPropertyChange(normalizeName(name)); }
+        });
+        return settings;
       });
     }).finally(() => {
       if ( this._publicRefresh === pending ) {

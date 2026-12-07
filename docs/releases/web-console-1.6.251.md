@@ -6,7 +6,9 @@ not refresh public settings, leaving the existing yellow image-upgrade entry
 hidden until a full browser reload.
 
 Initial loading and reconnects now share a forced, coalesced public-settings
-read. A transient failure retains working data and retries on the existing
+read. Returned setting names notify the existing dynamic computed consumers;
+updating the store alone did not invalidate a previously hidden LB candidate.
+A transient failure retains working data and retries on the existing
 subscription heartbeat; healthy heartbeats do not poll. Stale session or
 environment callbacks cannot initiate a refresh or mark the replacement
 context failed. Only non-sensitive status codes are retained for diagnostics.
