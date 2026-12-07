@@ -30,6 +30,8 @@ keeps its existing wire contract. Deploy through the
 Release artifacts record actual Sass, Webpack and embedded noVNC source
 ownership in the artifact SBOM. Source
 inventory and advisory-index completeness remain separate claims.
+Build inputs use official cross-spawn 7.1.1 and Glob 14.0.6 throughout, with
+the existing tested compatibility entry for legacy build consumers.
 See the [release note](docs/releases/web-console-1.6.251.md) and
 [browser coverage boundaries](docs/security/browser-advisories.md).
 

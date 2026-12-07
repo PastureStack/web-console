@@ -296,8 +296,8 @@ function expectYamljsBuildGraph() {
   const yamlDir = path.dirname(require.resolve("yamljs/package.json"));
   const globPath = require.resolve("glob", { paths: [yamlDir] });
   const globInfo = packageInfoFromResolved(globPath, "yamljs glob");
-  if (globInfo.version !== "7.2.3") {
-    fail(`yamljs declared glob version ${globInfo.version} != 7.2.3`);
+  if (globInfo.version !== "14.0.6") {
+    fail(`yamljs declared glob version ${globInfo.version} != 14.0.6`);
   }
 
   const parsed = yaml.parse("a: 1\nb:\n  - c\n");
@@ -320,7 +320,7 @@ function expectYamljsBuildGraph() {
   if (!loaded || loaded.hello !== "world") {
     fail("yamljs load smoke failed");
   }
-  console.log("yamljs-build-graph-smoke-ok yamljs=0.3.0 glob=7.2.3");
+  console.log("yamljs-build-graph-smoke-ok yamljs=0.3.0 glob=14.0.6");
 }
 
 async function expectMkdirpGraph() {
