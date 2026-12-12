@@ -10,7 +10,12 @@ history, authorship, licenses, and dependency notices.
 
 ## Current component
 
-[Web Console **1.6.251**](https://github.com/PastureStack/web-console/releases/tag/1.6.251)
+[Web Console **1.6.252**](https://github.com/PastureStack/web-console/releases/tag/1.6.252)
+shows the first CPU, memory, network and storage sample as a point. Idle
+series stay on the baseline. Service and host container tables adapt to the
+space inside their panel and keep manual resizing on desktop.
+
+The managed load balancer
 uses exact managed image versions and the packaged upgrade recommendation. A
 stale creation default cannot offer a downgrade or conceal a newer packaged
 release. Image-only submissions re-read the current service before persistence
@@ -32,7 +37,7 @@ ownership in the artifact SBOM. Source
 inventory and advisory-index completeness remain separate claims.
 Build inputs use official cross-spawn 7.1.1 and Glob 14.0.6 throughout, with
 the existing tested compatibility entry for legacy build consumers.
-See the [release note](docs/releases/web-console-1.6.251.md) and
+See the [release note](docs/releases/web-console-1.6.252.md) and
 [browser coverage boundaries](docs/security/browser-advisories.md).
 
 ## Features and operator guides

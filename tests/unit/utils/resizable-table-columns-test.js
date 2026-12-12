@@ -3,6 +3,8 @@ import { module, test } from 'qunit';
 import {
   columnRoleFromName,
   distributeWidths,
+  fitContainerWidths,
+  isContainerStatsTable,
   fitWidths,
   hasHorizontalOverflow,
   profileForColumn,
@@ -10,6 +12,33 @@ import {
 } from 'ui/utils/resizable-table-columns';
 
 module('Unit | Utility | resizable table columns');
+
+test('only the actual container table inside the sortable wrapper opts in', function(assert) {
+  let wrapper = document.createElement('div');
+
+  wrapper.className = 'container-table table-fit-content table-column-scroll-host';
+  wrapper.innerHTML = '<table class="fixed grid sortable-table lacsso"><tbody><tr><td><table></table></td></tr></tbody></table>';
+  assert.ok(isContainerStatsTable(wrapper.firstChild));
+  assert.notOk(isContainerStatsTable(wrapper.querySelector('td table')));
+  wrapper.className = 'storage-table table-fit-content';
+  assert.notOk(isContainerStatsTable(wrapper.firstChild));
+});
+
+test('service and host metrics fit the actual panel with long names and four graphs', function(assert) {
+  let roles = ['state', 'name', 'metric', 'metric', 'metric', 'metric', 'ip', 'host', 'actions'];
+  let profiles = roles.map(role => profileForColumn(role, role === 'metric' ? 120 : 0));
+  let natural = [144, 410, 120, 120, 120, 120, 142, 236, 94];
+
+  [820, 822, 940, 1001, 1180, 1750].forEach(budget => {
+    let widths = fitContainerWidths(natural, budget, profiles);
+
+    assert.strictEqual(widths.reduce((a,b) => a+b, 0), budget, 'fits ' + budget);
+    assert.ok(widths.slice(2, 6).every(width => width >= 78), 'readable metrics');
+    assert.ok(widths[6] >= 112 && widths[8] >= 80, 'IP and actions retained');
+  });
+  assert.deepEqual(fitContainerWidths([120, 120], 100, profiles.slice(2, 4)), [78, 78], 'never collapse metric columns');
+  assert.equal(profiles[2].minWidth, 120, 'manual resize and other tables retain their own profiles');
+});
 
 test('it distributes spare width without over-expanding compact columns', function(assert) {
   let widths = distributeWidths([300, 140, 80, 70, 280], 1478);

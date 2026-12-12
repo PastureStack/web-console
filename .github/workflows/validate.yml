@@ -6,7 +6,7 @@ on:
       validation_scope:
         description: Validation scope (required CodeQL checks are separate)
         type: choice
-        options: [full, dependency-security, host-disk, lb-upgrade, sbom]
+        options: [full, dependency-security, host-disk, lb-upgrade, container-stats, sbom]
         default: full
       webmcp_mode:
         description: AI collaboration build ceiling (every page starts off)
@@ -135,13 +135,16 @@ jobs:
             test "$(npm --version)" = 12.0.2
             npm ci --ignore-scripts --no-audit --no-fund
             node scripts/prepare-ui-build-dependencies.cjs
-            if [[ "$VALIDATION_SCOPE" = dependency-security || "$VALIDATION_SCOPE" = host-disk || "$VALIDATION_SCOPE" = lb-upgrade ]]; then
+            if [[ "$VALIDATION_SCOPE" = dependency-security || "$VALIDATION_SCOPE" = host-disk || "$VALIDATION_SCOPE" = lb-upgrade || "$VALIDATION_SCOPE" = container-stats ]]; then
               bash scripts/check-ui-critical-high-dependencies
               node --test scripts/check-ui-handlebars-security.js scripts/test-ui-npm-audit.js scripts/test-ui-build-module-boundary.js
               node scripts/check-ui-npm-audit.js
               test_filter='legacy context partial'
               if [[ "$VALIDATION_SCOPE" = host-disk ]]; then
                 test_filter='Unit | Model | host'
+              elif [[ "$VALIDATION_SCOPE" = container-stats ]]; then
+                bash scripts/check-ui-resizable-table-columns
+                test_filter='/(container spark|rolling rms|resizable table columns)/i'
               elif [[ "$VALIDATION_SCOPE" = lb-upgrade ]]; then
                 python -B scripts/test-lb-upgrade-test-coverage.py
                 node scripts/check-ui-security-patch-compat.js
@@ -149,7 +152,14 @@ jobs:
                 node scripts/node24-lock-smoke.js
                 test_filter='/(new balancer|load balancer image|image reference|Unit \| Service \| settings|Unit \| Route \| authenticated|subscribe auth session)/i'
               fi
-              if [[ "$VALIDATION_SCOPE" = lb-upgrade ]]; then
+              if [[ "$VALIDATION_SCOPE" = container-stats ]]; then
+                CHROME_BIN=$(command -v google-chrome) ./node_modules/.bin/ember test \
+                  --ssl=false --host 127.0.0.1 --config-file testem.js --filter "$test_filter" \
+                  --reporter tap | tee "$RUNNER_TEMP/container-stats.tap"
+                for required in 'visible metrics start' 'a single sample is a dot' 'service and host metrics fit' 'actual container table' 'calculates RMS'; do
+                  grep -Ei '^ok [0-9]+ ' "$RUNNER_TEMP/container-stats.tap" | grep -Eiv '# *(skip|todo)' | grep -F "$required"
+                done
+              elif [[ "$VALIDATION_SCOPE" = lb-upgrade ]]; then
                 CHROME_BIN=$(command -v google-chrome) ./node_modules/.bin/ember test \
                   --ssl=false --host 127.0.0.1 --config-file testem.js --filter "$test_filter" \
                   --reporter tap | tee "$RUNNER_TEMP/lb-upgrade-tests.tap"
@@ -236,6 +246,7 @@ jobs:
             ${{ runner.temp }}/browser-concat-stats.tar.gz
             ${{ runner.temp }}/browser-advisory-report/
             ${{ runner.temp }}/lb-upgrade-tests.tap
+            ${{ runner.temp }}/container-stats.tap
           if-no-files-found: error
           retention-days: 30
           compression-level: 0

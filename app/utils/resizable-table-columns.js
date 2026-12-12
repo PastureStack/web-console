@@ -343,6 +343,36 @@ export function fitWidths(widths, profiles = null) {
   return widths.map((width) => clampInitialWidth(width));
 }
 
+// Ember puts classNames on the sortable-table wrapper, not its inner grid.
+export function isContainerStatsTable(table) {
+  return table.matches('.container-table.table-fit-content, .container-table.table-fit-content > table');
+}
+
+// Compact only auto-sized container statistics. Preserve user-resized columns
+// and allow real overflow when optional columns cannot fit legibly.
+export function fitContainerWidths(widths, availableWidth, profiles) {
+  let preferred = fitWidths(widths, profiles);
+  let minimum = {state: 92, name: 130, metric: 78, ip: 112, host: 94, actions: 80, image: 136, command: 136};
+  let floors = profiles.map((profile, i) => Math.min(preferred[i], minimum[profile.role] || profile.minWidth));
+  let budget = Math.floor(availableWidth);
+
+  if ( sum(preferred) <= budget ) {
+    return distributeWidths(preferred, budget, profiles);
+  }
+
+  let capacity = sum(preferred) - sum(floors);
+  let spare = Math.max(0, budget - sum(floors));
+
+  return floors.map((floor, index) => {
+    let delta = preferred[index] - floor;
+    let extra = capacity ? Math.round(spare * delta / capacity) : 0;
+
+    spare -= extra;
+    capacity -= delta;
+    return floor + extra;
+  });
+}
+
 /**
  * Resize a column against its neighbour so the table remains full-width. Once
  * the neighbouring column reaches its minimum, the table grows horizontally.
@@ -881,9 +911,14 @@ TableColumnManager.prototype.autoFit = function(state) {
 
   let natural = measureNaturalWidths(state.table, state.headerRow, state.widthHints);
 
-  state.widths = state.table.classList.contains('table-fit-content') ?
-    fitWidths(natural, state.profiles) :
-    distributeWidths(natural, hostAvailableWidth(state.table), state.profiles);
+  let available = hostAvailableWidth(state.table);
+
+  if ( isContainerStatsTable(state.table) ) {
+    state.widths = fitContainerWidths(natural, available, state.profiles);
+  } else {
+    state.widths = state.table.classList.contains('table-fit-content') ?
+      fitWidths(natural, state.profiles) : distributeWidths(natural, available, state.profiles);
+  }
   state.manual = false;
   state.ready = true;
   this.applyWidths(state);

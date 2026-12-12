@@ -134,7 +134,7 @@ export default Mixin.create({
 
         if ( isVisible && stateId ) {
           if ( !instance.get(property) ) {
-            instance.set(property, A(this._statsById[stateId][key].toArray(true)));
+            instance.set(property, A(this._statsById[stateId][key].toArray()));
           }
         } else if ( instance.get(property) ) {
           instance.set(property, null);
@@ -150,11 +150,11 @@ export default Mixin.create({
     let row = instance.get(property);
 
     if ( !row ) {
-      instance.set(property, A(window.toArray(true)));
+      instance.set(property, A(window.toArray()));
       return;
     }
 
-    row.replace(0, row.length, window.toArray(true));
+    row.replace(0, row.length, window.toArray());
   },
 
   updateMetricMax(key, value) {
