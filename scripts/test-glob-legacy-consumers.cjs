@@ -1,11 +1,9 @@
 'use strict';
-const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path'),vm=require('node:vm');
-const root=path.resolve(__dirname,'..');
-const modern=require(path.join(root,'node_modules/glob/dist/commonjs/index.js'));
-const source=fs.readFileSync(path.join(root,'lib/glob-callback-default-entry.cjs.template'),'utf8');
-const exported={exports:{}};
-vm.runInNewContext(source,{module:exported,require(name){assert.equal(name,'./dist/commonjs/index.js');return modern;}},{filename:'official-glob-compat-entry.cjs'});
-const glob=exported.exports;
+const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),os=require('node:os'),path=require('node:path');
+// The build preflight prepares this installed entry and verifies its exact
+// source hash. Exercise the real consumer entry rather than evaluating text.
+const glob=require('glob');
+const modern=require('glob/raw');
 
 test('official Glob compatibility retains actual sync, callback and brace detection build contracts',async()=>{
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'glob-consumer-'));
