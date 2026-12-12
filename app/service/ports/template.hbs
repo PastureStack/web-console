@@ -1,5 +1,5 @@
 {{#if this.model.isActive}}
-  <table class="grid fixed">
+  <table class="grid fixed detail-grid">
     <thead>
       <tr>
         <th width="150">{{t 'servicePage.portsTab.table.header.port'}}</th>
@@ -9,10 +9,10 @@
     <tbody>
       {{#each this.model.endpointsByPort as |obj|}}
         <tr>
-          <td>
+          <td data-title="{{t 'servicePage.portsTab.table.header.port'}}:">
             {{obj.port}}
           </td>
-          <td>
+          <td data-title="{{t 'servicePage.portsTab.table.header.host'}}:">
             {{#each obj.ipAddresses as |ip|}}
               <span class="r-pr10"><a href="http://{{ip}}:{{obj.port}}" target="_blank">{{ip}}</a></span>
             {{/each}}

@@ -1,5 +1,6 @@
 import { A } from '@ember/array';
 import { computed } from '@ember/object';
+import { alias } from '@ember/object/computed';
 import PagedArray from 'ember-cli-pagination/local/paged-array';
 import PagedInfiniteArray from 'ember-cli-pagination/infinite/paged-infinite-array';
 
@@ -22,7 +23,10 @@ function makeLocal(contentProperty,ops) {
       pagedOps[key] = getVal(key,ops[key]);
     }
 
-    const paged = PagedArray.extend({
+    // Ember no longer installs legacy *Binding properties. Keep navigation
+    // and the table's selection, filtering and size changes on one page.
+    const page = ops.pageBinding ? {page: alias(pagedOps.pageBinding)} : {};
+    const paged = PagedArray.extend(page, {
       contentBinding: "parent."+contentProperty
     }).create(pagedOps);
     // paged.lockToRange();

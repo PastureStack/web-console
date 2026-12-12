@@ -1,8 +1,8 @@
-<td>
+<td data-title="{{t 'hostsPage.hostPage.storageTab.table.header.state'}}:">
   {{badge-state model=this.model}}
 </td>
 
-<td>
+<td data-title="{{t 'hostsPage.hostPage.storageTab.table.header.hostPath'}}:">
   <div class="clip">
     {{#if this.showName}}
       {{this.model.displayName}}
@@ -13,7 +13,7 @@
   </div>
 </td>
 
-<td>
+<td data-title="{{t 'hostsPage.hostPage.storageTab.table.header.mounts'}}:">
   {{#if this.model.mounts.length}}
     {{#each this.model.mounts as |mount|}}
       <div>

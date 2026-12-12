@@ -1,10 +1,12 @@
 import { module, test } from 'qunit';
+import EmberObject from '@ember/object';
+import pagedArray from 'ember-cli-pagination/computed/paged-array';
 
 import {
   columnRoleFromName,
   distributeWidths,
-  fitContainerWidths,
-  isContainerStatsTable,
+  fitListWidths,
+  isListTable,
   fitWidths,
   hasHorizontalOverflow,
   profileForColumn,
@@ -18,10 +20,16 @@ test('only the actual container table inside the sortable wrapper opts in', func
 
   wrapper.className = 'container-table table-fit-content table-column-scroll-host';
   wrapper.innerHTML = '<table class="fixed grid sortable-table lacsso"><tbody><tr><td><table></table></td></tr></tbody></table>';
-  assert.ok(isContainerStatsTable(wrapper.firstChild));
-  assert.notOk(isContainerStatsTable(wrapper.querySelector('td table')));
+  assert.ok(isListTable(wrapper.firstChild));
+  assert.notOk(isListTable(wrapper.querySelector('td table')));
   wrapper.className = 'storage-table table-fit-content';
-  assert.notOk(isContainerStatsTable(wrapper.firstChild));
+  assert.ok(isListTable(wrapper.firstChild));
+  wrapper.firstChild.className = 'grid';
+  assert.notOk(isListTable(wrapper.firstChild));
+  wrapper.firstChild.className = 'grid detail-grid';
+  assert.ok(isListTable(wrapper.firstChild));
+  wrapper.firstChild.className = 'grid paged-grid';
+  assert.ok(isListTable(wrapper.firstChild));
 });
 
 test('service and host metrics fit the actual panel with long names and four graphs', function(assert) {
@@ -30,13 +38,13 @@ test('service and host metrics fit the actual panel with long names and four gra
   let natural = [144, 410, 120, 120, 120, 120, 142, 236, 94];
 
   [820, 822, 940, 1001, 1180, 1750].forEach(budget => {
-    let widths = fitContainerWidths(natural, budget, profiles);
+    let widths = fitListWidths(natural, budget, profiles);
 
     assert.strictEqual(widths.reduce((a,b) => a+b, 0), budget, 'fits ' + budget);
     assert.ok(widths.slice(2, 6).every(width => width >= 78), 'readable metrics');
     assert.ok(widths[6] >= 112 && widths[8] >= 80, 'IP and actions retained');
   });
-  assert.deepEqual(fitContainerWidths([120, 120], 100, profiles.slice(2, 4)), [78, 78], 'never collapse metric columns');
+  assert.deepEqual(fitListWidths([120, 120], 100, profiles.slice(2, 4)), [78, 78], 'never collapse metric columns');
   assert.equal(profiles[2].minWidth, 120, 'manual resize and other tables retain their own profiles');
 });
 
@@ -101,4 +109,44 @@ test('it derives semantic roles from sortable field names', function(assert) {
 test('it resizes against the neighbouring column', function(assert) {
   assert.deepEqual(resizeWidths([300, 300, 200], 0, 360), [360, 240, 200]);
   assert.deepEqual(resizeWidths([300, 60, 200], 0, 360), [360, 48, 200], 'grows the table after the neighbour reaches its minimum');
+});
+
+test('page changes update the owner and the displayed rows together', function(assert) {
+  const table = EmberObject.extend({
+    page: 1,
+    paged: pagedArray('filtered', {pageBinding: 'page'}),
+  }).create();
+  const content = table.get('paged');
+
+  content.setProperties({content: [1, 2, 3], perPage: 2});
+  assert.strictEqual(content.get('totalPages'), 2);
+  content.set('page', 2);
+  assert.strictEqual(table.get('page'), 2);
+  assert.deepEqual(content.toArray(), [3]);
+  table.set('page', 1);
+  assert.deepEqual(content.toArray(), [1, 2]);
+  content.destroy();
+  table.destroy();
+});
+
+test('paged lists fit long names, descriptions and commands without losing actions', function(assert) {
+  [
+    'selection state name ip host image command actions',
+    'identifier data data compact compact compact compact actions',
+    'selection state name data date actions',
+    'selection state data data actions',
+    'compact data boolean compact data compact data',
+    'name ip data ip data ip data',
+    'data data data data data data data data actions',
+  ].forEach(shape => {
+    const profiles = shape.split(' ').map(role => profileForColumn(role));
+    const measured = profiles.map(() => 600);
+
+    [820, 900, 1040, 1360, 1520].forEach(width => {
+      const fitted = fitListWidths(measured, width, profiles);
+
+      assert.ok(fitted.reduce((a,b) => a + b, 0) <= width, shape + ' at ' + width);
+      assert.ok(fitted.every(w => w >= 48));
+    });
+  });
 });

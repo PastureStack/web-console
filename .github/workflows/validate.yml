@@ -144,6 +144,7 @@ jobs:
                 test_filter='Unit | Model | host'
               elif [[ "$VALIDATION_SCOPE" = container-stats ]]; then
                 bash scripts/check-ui-resizable-table-columns
+                python -B scripts/check-paged-grids.py
                 test_filter='/(container spark|rolling rms|resizable table columns)/i'
               elif [[ "$VALIDATION_SCOPE" = lb-upgrade ]]; then
                 python -B scripts/test-lb-upgrade-test-coverage.py
@@ -156,7 +157,7 @@ jobs:
                 CHROME_BIN=$(command -v google-chrome) ./node_modules/.bin/ember test \
                   --ssl=false --host 127.0.0.1 --config-file testem.js --filter "$test_filter" \
                   --reporter tap | tee "$RUNNER_TEMP/container-stats.tap"
-                for required in 'visible metrics start' 'a single sample is a dot' 'service and host metrics fit' 'actual container table' 'calculates RMS'; do
+                for required in 'visible metrics start' 'a single sample is a dot' 'service and host metrics fit' 'actual container table' 'calculates RMS' 'paged lists fit' 'page changes update the owner'; do
                   grep -Ei '^ok [0-9]+ ' "$RUNNER_TEMP/container-stats.tap" | grep -Eiv '# *(skip|todo)' | grep -F "$required"
                 done
               elif [[ "$VALIDATION_SCOPE" = lb-upgrade ]]; then

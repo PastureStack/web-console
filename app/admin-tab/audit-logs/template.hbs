@@ -366,7 +366,7 @@
       </div>
     {{/if}}
     {{#unless this.model.queryError}}
-    <table class="grid fixed table table-hover r-mb15 audit-log-results-table">
+    <table class="grid fixed table table-hover r-mb15 audit-log-results-table paged-grid">
       <thead>
         {{sortable-th sortable=this action="changeSort" name="created" label="auditLogsPage.table.time" width="115" class="r-pl10"}}
         {{sortable-th sortable=this action="changeSort" name="eventType" label="auditLogsPage.table.eventType" class="r-pl10"}}

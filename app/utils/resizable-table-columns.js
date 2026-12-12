@@ -343,16 +343,19 @@ export function fitWidths(widths, profiles = null) {
   return widths.map((width) => clampInitialWidth(width));
 }
 
-// Ember puts classNames on the sortable-table wrapper, not its inner grid.
-export function isContainerStatsTable(table) {
-  return table.matches('.container-table.table-fit-content, .container-table.table-fit-content > table');
+// Only list views opt in. Embedded editors and nested grids keep their own sizing.
+export function isListTable(table) {
+  return table.matches('table.grid.sortable-table, table.grid.paged-grid, table.grid.detail-grid');
 }
 
-// Compact only auto-sized container statistics. Preserve user-resized columns
-// and allow real overflow when optional columns cannot fit legibly.
-export function fitContainerWidths(widths, availableWidth, profiles) {
+// Allocate a readable floor first, then share remaining space in proportion
+// to the measured text. Never re-fit a manual drag.
+export function fitListWidths(widths, availableWidth, profiles) {
   let preferred = fitWidths(widths, profiles);
-  let minimum = {state: 92, name: 130, metric: 78, ip: 112, host: 94, actions: 80, image: 136, command: 136};
+  let minimum = {
+    state: 92, name: 130, metric: 78, ip: 112, host: 94, actions: 80,
+    image: 128, command: 124, data: 84, compact: 70, date: 110, identifier: 90,
+  };
   let floors = profiles.map((profile, i) => Math.min(preferred[i], minimum[profile.role] || profile.minWidth));
   let budget = Math.floor(availableWidth);
 
@@ -753,10 +756,6 @@ TableColumnManager.prototype.start = function() {
 };
 
 TableColumnManager.prototype.scan = function() {
-  if ( this.window.innerWidth <= DESKTOP_BREAKPOINT ) {
-    return;
-  }
-
   let tables = this.document.querySelectorAll(TABLE_SELECTOR);
 
   Array.prototype.forEach.call(tables, (table) => this.schedule(table, false));
@@ -764,6 +763,15 @@ TableColumnManager.prototype.scan = function() {
 
 TableColumnManager.prototype.schedule = function(table, contentChanged) {
   if ( !table || !table.isConnected ) {
+    return;
+  }
+
+  // First load on a phone still needs a container for responsive controls.
+  // Do not measure widths or create resize handles until desktop size.
+  if ( this.window.innerWidth <= DESKTOP_BREAKPOINT ) {
+    if ( isListTable(table) ) {
+      table.parentElement.classList.add(HOST_CLASS);
+    }
     return;
   }
 
@@ -913,8 +921,13 @@ TableColumnManager.prototype.autoFit = function(state) {
 
   let available = hostAvailableWidth(state.table);
 
-  if ( isContainerStatsTable(state.table) ) {
-    state.widths = fitContainerWidths(natural, available, state.profiles);
+  if ( isListTable(state.table) ) {
+    // Bootstrap's .table collapses the outer cell border into a half pixel
+    // even when the table itself reports zero border width.
+    let style = this.window.getComputedStyle(state.table);
+    let border = style.borderCollapse === 'collapse' && state.table.classList.contains('table') ?
+      1 : Math.ceil(parseFloat(style.borderInlineEndWidth) || 0);
+    state.widths = fitListWidths(natural, available - border, state.profiles);
   } else {
     state.widths = state.table.classList.contains('table-fit-content') ?
       fitWidths(natural, state.profiles) : distributeWidths(natural, available, state.profiles);

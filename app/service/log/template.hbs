@@ -210,7 +210,7 @@
   </div>
 {{/if}}
 
-<table class="grid fixed">
+<table class="grid fixed paged-grid">
   <thead>
     <tr>
       <th width="100">{{t 'servicePage.logTab.table.header.date'}}</th>
@@ -223,10 +223,10 @@
   <tbody>
     {{#each this.model.logs as |obj|}}
       <tr>
-        <td>{{date-str obj.created format="hh:mm:ss A"}}</td>
-        <td><span class="state badge {{obj.stateColor}} {{obj.stateBackground}}">{{upper-case obj.level}}</span></td>
-        <td>{{obj.eventType}}{{#if obj.runTime}} ({{obj.runTime}}){{/if}}</td>
-        <td>{{obj.description}}</td>
+        <td data-title="{{t 'servicePage.logTab.table.header.date'}}:">{{date-str obj.created format="hh:mm:ss A"}}</td>
+        <td data-title="{{t 'servicePage.logTab.table.header.level'}}:"><span class="state badge {{obj.stateColor}} {{obj.stateBackground}}">{{upper-case obj.level}}</span></td>
+        <td data-title="{{t 'servicePage.logTab.table.header.event'}}:">{{obj.eventType}}{{#if obj.runTime}} ({{obj.runTime}}){{/if}}</td>
+        <td data-title="{{t 'servicePage.logTab.table.header.description'}}:">{{obj.description}}</td>
         <td data-title="{{t 'generic.actions'}}:" class="actions">{{action-menu model=obj}}</td>
       </tr>
     {{else}}

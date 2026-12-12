@@ -43,8 +43,15 @@ $yellowDark: null !default;
 }
 // Billboard updates the SVG pixel width after resizing. Keep the previous
 // drawing inside its panel while it calculates the next set of axes.
-.info-graph .bb > svg {
+.info-graph .bb,
+.info-graph > div > svg {
   max-width: 100%;
+}
+
+// Billboard retains the previous axis paths until its resize callback.
+// Keep those paths inside the plot without clipping the HTML tooltips.
+.info-graph > div > svg {
+  overflow: hidden;
 }
 
 .bb {

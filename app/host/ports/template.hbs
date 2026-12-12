@@ -1,4 +1,4 @@
-<table class="grid fixed" style="margin-bottom: 0;">
+<table class="grid fixed detail-grid" style="margin-bottom: 0;">
   <thead>
     <tr>
       {{sortable-th sortable=this action="changeSort" name="ip" label='hostsPage.hostPage.portsTab.table.header.ip'}}
@@ -10,9 +10,9 @@
   <tbody>
     {{#each this.arranged as |port|}}
       <tr>
-        <td>{{port.ipAddress}}</td>
-        <td>{{port.port}}</td>
-        <td>
+        <td data-title="{{t 'hostsPage.hostPage.portsTab.table.header.ip'}}:">{{port.ipAddress}}</td>
+        <td data-title="{{t 'hostsPage.hostPage.portsTab.table.header.port'}}:">{{port.port}}</td>
+        <td data-title="{{t 'hostsPage.hostPage.portsTab.table.header.service'}}:">
           {{#if port.service}}
             <i class="{{port.service.stateIcon}} {{port.service.stateColor}}" />
             <LinkTo @route="service" @models={{array port.service.stackId port.service.id}}>{{port.service.displayName}}</LinkTo>
@@ -20,7 +20,7 @@
             <span class="text-muted">-</span>
           {{/if}}
         </td>
-        <td>
+        <td data-title="{{t 'hostsPage.hostPage.portsTab.table.header.container'}}:">
           {{#if port.instance}}
             <i class="{{port.instance.stateIcon}} {{port.instance.stateColor}}" />
             {{#if (eq port.instance.kind "virtualMachine")}}
