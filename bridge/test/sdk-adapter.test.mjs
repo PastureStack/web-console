@@ -17,3 +17,19 @@ test('installed SDK resolves the locked Hono adapter and can load it', async () 
   assert.equal(installed.version, lock.packages[key]?.version);
   assert.equal(typeof sdk('@hono/node-server').serve, 'function');
 });
+
+test('SDK dependencies handle a local Hono request and a spaced stdio argument', async () => {
+  const sdk = createRequire(import.meta.resolve('@modelcontextprotocol/sdk/server/index.js'));
+  const {Hono} = sdk('hono');
+  const app = new Hono();
+  app.get('/health', c => c.json({ready: true}));
+  const result = await app.request('/health');
+  assert.equal(result.status, 200);
+  assert.deepEqual(await result.json(), {ready: true});
+
+  const spawn = sdk('cross-spawn');
+  const child = spawn.sync(process.execPath, ['-e', 'process.stdout.write(process.argv[1])', 'bridge test'],
+    {encoding: 'utf8', timeout: 10000});
+  assert.equal(child.status, 0);
+  assert.equal(child.stdout, 'bridge test');
+});
