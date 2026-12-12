@@ -250,8 +250,7 @@ TH.sortable {
 }
 
 @media (min-width: 695px) {
-  .container-table.table-fit-content > table.grid,
-  table.grid.container-table.table-fit-content {
+  table.grid:is(.sortable-table, .paged-grid):not(.table-column-measuring) {
     > thead th[data-column-role-resolved] {
       white-space: normal;
       overflow-wrap: anywhere;
@@ -270,8 +269,7 @@ TH.sortable {
 
   // A service sidebar can leave a narrow panel even on a desktop viewport.
   @container sortable-table-host (max-width: 819px) {
-    .container-table.table-fit-content > table.grid:not(.table-column-measuring),
-    table.grid.container-table.table-fit-content:not(.table-column-measuring) {
+    table.grid:is(.sortable-table, .paged-grid):not(.table-column-measuring) {
       display: block;
       width: 100% !important;
       min-width: 0 !important;
@@ -284,6 +282,7 @@ TH.sortable {
         margin-inline: 0;
         transform: none !important;
       }
+      > thead > th { display: inline-block; width: auto !important; }
       > thead > tr:not(.fixed-header-placeholder) {
         display: flex;
         visibility: visible;
@@ -305,12 +304,13 @@ TH.sortable {
         align-items: stretch;
         margin-block: 8px;
         border: 1px solid $lightGrayTwo;
-        > td {
+        > td:not(.subtable) {
           grid-column: span 2;
           min-width: 0;
           width: auto !important;
           white-space: normal;
           overflow-wrap: anywhere;
+          .inline-block, .clip { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
           &::before {
             content: attr(data-title);
             display: block;
@@ -414,8 +414,8 @@ body.table-column-resizing * {
 // Column widths and handles only apply while the table uses desktop semantics.
 @media (max-width: 694px) {
   // The search controls are children of thead. A zero-height heading would
-  // paint the controls over the first container when switching to cards.
-  .container-table.table-fit-content > table.grid {
+  // paint the controls over the first record when switching to cards.
+  table.grid:is(.sortable-table, .paged-grid) {
     > thead {
       height: auto;
       > tr.fixed-header-placeholder { display: none; }
@@ -425,9 +425,11 @@ body.table-column-resizing * {
         grid-template-columns: repeat(auto-fit, minmax(76px, 1fr));
         margin: 0;
         border: 0;
-        > th[data-column-role-resolved] {
+        > th {
           padding: 6px 2px;
           text-align: center;
+          overflow-wrap: anywhere;
+          white-space: normal;
           .icon-stack { padding-inline: 2px; }
         }
         > th[data-column-role-resolved="actions"] { display: none; }
@@ -438,6 +440,14 @@ body.table-column-resizing * {
       grid-template-columns: repeat(2, minmax(0, 1fr));
       > td {
         grid-column: 1 / -1;
+        min-width: 0;
+        overflow-wrap: anywhere;
+        .inline-block, .clip, code {
+          max-width: 100%;
+          white-space: normal;
+          overflow-wrap: anywhere;
+        }
+        &::before { white-space: normal; }
         &.metric-cell {
           grid-column: span 1;
           height: auto;

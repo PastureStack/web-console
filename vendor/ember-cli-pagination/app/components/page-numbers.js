@@ -1,21 +1,23 @@
 import { observer, computed } from '@ember/object';
-import { gt } from '@ember/object/computed';
+import { alias, gt } from '@ember/object/computed';
+import layout from '../templates/components/page-numbers';
 import Component from '@ember/component';
 import Util from 'ember-cli-pagination/util';
 import PageItems from 'ember-cli-pagination/lib/page-items';
 import Validate from 'ember-cli-pagination/validate';
 
 export default Component.extend({
-  currentPageBinding: "content.page",
-  totalPagesBinding: "content.totalPages",
+  layout,
+  currentPage: alias('content.page'),
+  totalPages: alias('content.totalPages'),
 
   hasPages: gt('totalPages', 1),
 
   watchInvalidPage: observer("content", function() {
     const c = this.get('content');
-    if (c && c.on) {
+    if (c && c.on && typeof this.invalidPageAction === "function") {
       c.on('invalidPage', (e) => {
-        this.sendAction('invalidPageAction',e);
+        this.invalidPageAction(e);
       });
     }
   }),
@@ -64,19 +66,16 @@ export default Component.extend({
   actions: {
     pageClicked: function(number) {
       Util.log("PageNumbers#pageClicked number " + number);
+      if (!Number.isInteger(number) || number < 1 || number > this.get('totalPages')) { return; }
       this.set("currentPage", number);
-      this.sendAction('action',number);
+      if (typeof this.action === 'function') { this.action(number); }
     },
     incrementPage: function(num) {
       const currentPage = Number(this.get("currentPage")),
            totalPages = Number(this.get("totalPages"));
 
-      if(currentPage === totalPages && num === 1) { return false; }
-      if(currentPage <= 1 && num === -1) { return false; }
-      this.incrementProperty('currentPage', num);
-
-      const newPage = this.get('currentPage');
-      this.sendAction('action',newPage);
+      if (currentPage + num < 1 || currentPage + num > totalPages) { return; }
+      this.send('pageClicked', currentPage + num);
     }
   }
 });
