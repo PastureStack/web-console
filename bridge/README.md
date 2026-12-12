@@ -7,16 +7,14 @@ Node.js toolchain. It cannot approve its own change plans.
 
 ## Release identity and support
 
-[Bridge **0.2.37** / Web Console **1.6.235**](https://github.com/PastureStack/web-console/releases/tag/1.6.235)
-is published. Original CI, the real packaged SDK handshake, thirteen anonymous
-assets and fourteen cryptographically verified subjects passed. Native Host
-scheduling acceptance and matching Server deployment remain pending.
+The [Bridge 0.2.37 archive](https://github.com/PastureStack/web-console/releases/tag/1.6.235)
+is distributed separately from the browser assets. Updating a checkout's
+lockfile does not change an existing archive. Use `npm ci` and `npm test` in
+`bridge/` to check a source build and its SDK transport.
 
-Host search and display now support native hostnames without changing custom
-names or granting authority. The full lookup fix needs Engine **0.183.395**,
-which is not yet published. The existing protocol minimum remains Engine
-**0.183.391**; exact Registry scopes use Engine **0.183.394**. See the
-[release note](../docs/releases/web-console-1.6.235.md).
+The protocol requires Engine **0.183.391** or later. Exact Registry scopes
+require **0.183.394** and lookup of hosts without custom names requires
+**0.183.395**. Check the Engine in the target environment before use.
 
 Stop an active Registry through a separate approved plan, then preview removal
 again. Native credential cleanup and data retention stay with the Registry
@@ -117,9 +115,7 @@ native browser support. The operator must separately opt in to
 
 ## Install the published bridge
 
-The commands below install published Web Console **1.6.235** / Bridge **0.2.37**.
-Engine **0.183.395** is still pending; it is needed for complete nameless-Host
-lookup. Other supported workflows retain their existing Engine requirements.
+The commands below install the published Bridge **0.2.37**.
 Verify the downloaded SHA256 before unpacking. Installing a local Bridge does
 not update the running Server or establish native workflow acceptance.
 
