@@ -352,7 +352,7 @@ export function isContainerStatsTable(table) {
 // and allow real overflow when optional columns cannot fit legibly.
 export function fitContainerWidths(widths, availableWidth, profiles) {
   let preferred = fitWidths(widths, profiles);
-  let minimum = {state: 92, name: 132, metric: 78, ip: 112, host: 94, actions: 80, image: 136, command: 136};
+  let minimum = {state: 92, name: 130, metric: 78, ip: 112, host: 94, actions: 80, image: 136, command: 136};
   let floors = profiles.map((profile, i) => Math.min(preferred[i], minimum[profile.role] || profile.minWidth));
   let budget = Math.floor(availableWidth);
 

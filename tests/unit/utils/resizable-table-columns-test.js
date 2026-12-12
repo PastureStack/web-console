@@ -29,7 +29,7 @@ test('service and host metrics fit the actual panel with long names and four gra
   let profiles = roles.map(role => profileForColumn(role, role === 'metric' ? 120 : 0));
   let natural = [144, 410, 120, 120, 120, 120, 142, 236, 94];
 
-  [822, 940, 1001, 1180, 1750].forEach(budget => {
+  [820, 822, 940, 1001, 1180, 1750].forEach(budget => {
     let widths = fitContainerWidths(natural, budget, profiles);
 
     assert.strictEqual(widths.reduce((a,b) => a+b, 0), budget, 'fits ' + budget);

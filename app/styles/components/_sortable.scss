@@ -269,7 +269,7 @@ TH.sortable {
   }
 
   // A service sidebar can leave a narrow panel even on a desktop viewport.
-  @container sortable-table-host (max-width: 821px) {
+  @container sortable-table-host (max-width: 819px) {
     .container-table.table-fit-content > table.grid:not(.table-column-measuring),
     table.grid.container-table.table-fit-content:not(.table-column-measuring) {
       display: block;
@@ -281,16 +281,26 @@ TH.sortable {
         position: static !important;
         width: 100% !important;
         height: auto !important;
+        margin-inline: 0;
+        transform: none !important;
       }
       > thead > tr:not(.fixed-header-placeholder) {
         display: flex;
         flex-wrap: wrap;
-        > th { width: auto !important; }
+        > th {
+          flex: 1 0 auto;
+          width: auto !important;
+          max-width: 100%;
+          padding-inline: 10px;
+          text-align: center;
+        }
+        > th[data-column-role-resolved="metric"] { padding-inline: 10px; }
+        > th[data-column-role-resolved="actions"]:empty { display: none; }
       }
       > tbody > tr {
         display: grid;
         grid-template-columns: repeat(4, minmax(0, 1fr));
-        align-items: center;
+        align-items: stretch;
         margin-block: 8px;
         border: 1px solid $lightGrayTwo;
         > td {
@@ -306,6 +316,7 @@ TH.sortable {
             font-weight: 600;
           }
           &.metric-cell { grid-column: span 1; height: auto; }
+          &.clip > a { white-space: normal; overflow-wrap: anywhere; }
           &.actions, &[colspan] { grid-column: 1 / -1; }
           &.actions::before { content: none; }
         }
@@ -398,6 +409,29 @@ body.table-column-resizing * {
 // The existing small-screen grid turns each cell into a labelled card row.
 // Column widths and handles only apply while the table uses desktop semantics.
 @media (max-width: 694px) {
+  // The search controls are children of thead. A zero-height heading would
+  // paint the controls over the first container when switching to cards.
+  .container-table.table-fit-content > table.grid {
+    > thead { height: auto; }
+    > tbody > tr {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      > td {
+        grid-column: 1 / -1;
+        &.metric-cell {
+          grid-column: span 1;
+          height: auto;
+          &::before { display: block; width: auto; text-align: center; }
+          .spark-line { width: 72px !important; }
+        }
+        &.clip > a { white-space: normal; overflow-wrap: anywhere; }
+      }
+    }
+    .sortable-table-filter-bar { row-gap: 10px; }
+    .sortable-table-search { display: flex; align-items: center; }
+    .sortable-table-search input { min-width: 0; flex: 1; }
+  }
+
   .table-column-scroll-host,
   .table-column-scroll-host.table-column-scroll-host-overflowing {
     // Keep any genuinely unbreakable content inside this table, not the page.
