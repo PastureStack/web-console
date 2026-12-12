@@ -56,6 +56,11 @@ export default Controller.extend({
       translationKey: 'containersPage.index.table.header.name',
     },
     {
+      name: 'imageUuid',
+      sort: ['imageUuid','id'],
+      translationKey: 'containersPage.index.table.header.image',
+    },
+    {
       name: 'displayIp',
       sort: ['displayIp','name','id'],
       width: '110px',
@@ -65,11 +70,6 @@ export default Controller.extend({
       name: 'primaryHost.displayName',
       sort: ['primaryHost.displayName','name','id'],
       translationKey: 'containersPage.index.table.header.host',
-    },
-    {
-      name: 'imageUuid',
-      sort: ['imageUuid','id'],
-      translationKey: 'containersPage.index.table.header.image',
     },
     {
       name: 'command',

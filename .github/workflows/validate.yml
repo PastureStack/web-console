@@ -144,6 +144,7 @@ jobs:
                 test_filter='Unit | Model | host'
               elif [[ "$VALIDATION_SCOPE" = container-stats ]]; then
                 bash scripts/check-ui-resizable-table-columns
+                python -B scripts/check-paged-grids.py
                 test_filter='/(container spark|rolling rms|resizable table columns)/i'
               elif [[ "$VALIDATION_SCOPE" = lb-upgrade ]]; then
                 python -B scripts/test-lb-upgrade-test-coverage.py

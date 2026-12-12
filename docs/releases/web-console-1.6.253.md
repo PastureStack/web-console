@@ -10,3 +10,7 @@ and CSS before testing first, next and previous page, the rightmost actions
 and the first row below the filter bar. A one-page list can only demonstrate
 the disabled navigation state. To roll back, restore the previous Server
 image and reload the console. This change needs no database migration.
+
+Run `python scripts/check-paged-grids.py` when adding a paged screen. For
+browser acceptance, supply `--evidence DIRECTORY --source COMMIT --archive SHA256`
+with one JSON receipt per view. The inventory alone cannot pass browser QA.

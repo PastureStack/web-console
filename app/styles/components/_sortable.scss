@@ -416,6 +416,9 @@ body.table-column-resizing * {
   // The search controls are children of thead. A zero-height heading would
   // paint the controls over the first record when switching to cards.
   table.grid:is(.sortable-table, .paged-grid) {
+    width: 100% !important;
+    min-width: 0 !important;
+    margin-top: 0 !important;
     > thead {
       height: auto;
       > tr.fixed-header-placeholder { display: none; }
@@ -458,6 +461,7 @@ body.table-column-resizing * {
       }
     }
     .sortable-table-filter-bar { row-gap: 10px; }
+    .sortable-table-page-size { width: auto; }
     .sortable-table-search {
       display: flex;
       align-items: center;
@@ -545,5 +549,11 @@ body.table-column-resizing * {
     .table-column-resize-handle {
       display: none;
     }
+  }
+
+  // Override desktop nowrap/overflow-wrap after the grid has been sized.
+  table.grid:is(.sortable-table, .paged-grid) > tbody > tr > td:not([colspan]) {
+    overflow-wrap: anywhere;
+    white-space: normal;
   }
 }

@@ -756,10 +756,6 @@ TableColumnManager.prototype.start = function() {
 };
 
 TableColumnManager.prototype.scan = function() {
-  if ( this.window.innerWidth <= DESKTOP_BREAKPOINT ) {
-    return;
-  }
-
   let tables = this.document.querySelectorAll(TABLE_SELECTOR);
 
   Array.prototype.forEach.call(tables, (table) => this.schedule(table, false));
@@ -767,6 +763,15 @@ TableColumnManager.prototype.scan = function() {
 
 TableColumnManager.prototype.schedule = function(table, contentChanged) {
   if ( !table || !table.isConnected ) {
+    return;
+  }
+
+  // First load on a phone still needs a container for responsive controls.
+  // Do not measure widths or create resize handles until desktop size.
+  if ( this.window.innerWidth <= DESKTOP_BREAKPOINT ) {
+    if ( isListTable(table) ) {
+      table.parentElement.classList.add(HOST_CLASS);
+    }
     return;
   }
 
@@ -917,8 +922,11 @@ TableColumnManager.prototype.autoFit = function(state) {
   let available = hostAvailableWidth(state.table);
 
   if ( isListTable(state.table) ) {
-    // A collapsed table border can consume an extra pixel in a padded well.
-    let border = Math.ceil(parseFloat(this.window.getComputedStyle(state.table).borderInlineEndWidth) || 0);
+    // Bootstrap's .table collapses the outer cell border into a half pixel
+    // even when the table itself reports zero border width.
+    let style = this.window.getComputedStyle(state.table);
+    let border = style.borderCollapse === 'collapse' && state.table.classList.contains('table') ?
+      1 : Math.ceil(parseFloat(style.borderInlineEndWidth) || 0);
     state.widths = fitListWidths(natural, available - border, state.profiles);
   } else {
     state.widths = state.table.classList.contains('table-fit-content') ?
