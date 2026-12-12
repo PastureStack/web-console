@@ -429,10 +429,19 @@ body.table-column-resizing * {
         margin: 0;
         border: 0;
         > th {
+          // Cold mobile loads never install desktop resize handles. Override
+          // the HTML width hint even before data-resizable-columns exists.
+          width: auto !important;
+          min-width: 0;
           padding: 6px 2px;
           text-align: center;
           overflow-wrap: anywhere;
           white-space: normal;
+          button {
+            max-width: 100%;
+            white-space: normal;
+            overflow-wrap: anywhere;
+          }
           .icon-stack { padding-inline: 2px; }
         }
         > th[data-column-role-resolved="actions"] { display: none; }

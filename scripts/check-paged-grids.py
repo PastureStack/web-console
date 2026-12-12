@@ -32,6 +32,10 @@ def inventory():
             grids[path.relative_to(APP).as_posix()] = 'paging=false' not in body
     expected = {path + '/template.hbs': name not in STATIC for name, path in GRIDS.items()}
     require(grids == expected, 'Update the paged-grid acceptance matrix: ' + str(grids))
+    chart = (APP / 'components/info-multi-stats/template.hbs').read_text(encoding='utf8')
+    for name in ('cpu', 'network', 'memory', 'storage'):
+        require(re.search(r'<div class="info-graph [^>]+>\s*<div id="' + name + r'Graph"', chart),
+                name + ' plot is missing its responsive wrapper')
     for name in CUSTOM:
         body = (APP / GRIDS[name] / 'template.hbs').read_text(encoding='utf8')
         require(re.search(r'<table [^>]*\bpaged-grid\b', body), name + ' missing sizing hook')
@@ -50,6 +54,9 @@ def verify(folder, source, archive):
         r = json.loads((folder / (name + '.json')).read_text(encoding='utf8'))
         require((r['mode'], r['source'], r['archive']) == (name, source, archive), name + ' wrong build')
         require(r['status'] == 'PASS' and not r['failed'] and r['assets'], name + ' runtime')
+        require(r['unhandled'] == 0 and r['cold']['width'] == 390 and
+                r['cold']['overflow'] == r['cold']['page'] == r['cold']['overlap'] == 0,
+                name + ' mobile first load')
         require(sorted(s['width'] for s in r['samples']) == WIDTHS, name + ' missing or repeated view')
         for sample in r['samples']:
             require(sample['page'] == sample['overflow'] == 0 and 0 <= sample['last'] <= 1 and
@@ -59,6 +66,8 @@ def verify(folder, source, archive):
         if name in STATIC:
             require(r['turn'] == 'NO_PAGER', name)
         elif r['turn'] == 'PASS':
+            if name not in CUSTOM:
+                require(r['edges'] == 'PASS', name + ' first and last page')
             page1, page2, restored = r['dataChanges']
             require(page1 == restored and page1 != page2 and all(re.fullmatch('[a-f0-9]{64}', h)
                     for h in r['dataChanges']), name + ' wrong records after navigation')
