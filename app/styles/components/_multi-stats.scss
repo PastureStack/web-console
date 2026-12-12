@@ -41,6 +41,12 @@ $yellowDark: null !default;
     word-break: break-word;
   }
 }
+// Billboard updates the SVG pixel width after resizing. Keep the previous
+// drawing inside its panel while it calculates the next set of axes.
+.info-graph .bb > svg {
+  max-width: 100%;
+}
+
 .bb {
 
   .grid-line-cpu,

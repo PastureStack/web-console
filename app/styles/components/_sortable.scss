@@ -276,7 +276,7 @@ TH.sortable {
       width: 100% !important;
       min-width: 0 !important;
       > colgroup, .table-column-resize-handle, .fixed-header-placeholder { display: none; }
-      > thead, > tbody { display: block; }
+      > thead, > tbody { display: block; height: auto; }
       .fixed-header-actions, thead tr.fixed-header {
         position: static !important;
         width: 100% !important;
@@ -286,7 +286,9 @@ TH.sortable {
       }
       > thead > tr:not(.fixed-header-placeholder) {
         display: flex;
+        visibility: visible;
         flex-wrap: wrap;
+        margin: 0;
         > th {
           flex: 1 0 auto;
           width: auto !important;
@@ -312,6 +314,8 @@ TH.sortable {
           &::before {
             content: attr(data-title);
             display: block;
+            width: auto;
+            text-align: inherit;
             font-size: 12px;
             font-weight: 600;
           }
@@ -412,7 +416,23 @@ body.table-column-resizing * {
   // The search controls are children of thead. A zero-height heading would
   // paint the controls over the first container when switching to cards.
   .container-table.table-fit-content > table.grid {
-    > thead { height: auto; }
+    > thead {
+      height: auto;
+      > tr.fixed-header-placeholder { display: none; }
+      > tr.fixed-header {
+        display: grid;
+        visibility: visible;
+        grid-template-columns: repeat(auto-fit, minmax(76px, 1fr));
+        margin: 0;
+        border: 0;
+        > th[data-column-role-resolved] {
+          padding: 6px 2px;
+          text-align: center;
+          .icon-stack { padding-inline: 2px; }
+        }
+        > th[data-column-role-resolved="actions"] { display: none; }
+      }
+    }
     > tbody > tr {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -428,8 +448,12 @@ body.table-column-resizing * {
       }
     }
     .sortable-table-filter-bar { row-gap: 10px; }
-    .sortable-table-search { display: flex; align-items: center; }
-    .sortable-table-search input { min-width: 0; flex: 1; }
+    .sortable-table-search {
+      display: flex;
+      align-items: center;
+      .input-label { width: auto; flex: 0 0 auto; }
+      input { min-width: 0; flex: 1; }
+    }
   }
 
   .table-column-scroll-host,
