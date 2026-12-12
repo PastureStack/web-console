@@ -222,6 +222,7 @@ TH.sortable {
 
 .container-table {
   .metric-cell {
+    height: 52px;
     padding-bottom: 5px;
     padding-top: 5px;
     text-align: center;
@@ -238,10 +239,75 @@ TH.sortable {
   }
 
   .spark-line {
+    max-width: calc(100% - 2px);
+    border-radius: 3px;
     vertical-align: middle;
 
     > svg {
       display: block;
+    }
+  }
+}
+
+@media (min-width: 695px) {
+  table.grid.container-table.table-fit-content {
+    > thead th[data-column-role-resolved] {
+      white-space: normal;
+      overflow-wrap: anywhere;
+      .icon-stack { padding-inline: 3px; }
+    }
+    > tbody > tr > td.metric-cell,
+    > thead th[data-column-role-resolved="metric"] {
+      padding-inline: 2px;
+      text-align: center;
+    }
+    > tbody > tr > td.clip > a {
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+  }
+
+  // A service sidebar can leave a narrow panel even on a desktop viewport.
+  @container sortable-table-host (max-width: 821px) {
+    table.grid.container-table.table-fit-content:not(.table-column-measuring) {
+      display: block;
+      width: 100% !important;
+      min-width: 0 !important;
+      > colgroup, .table-column-resize-handle, .fixed-header-placeholder { display: none; }
+      > thead, > tbody { display: block; }
+      .fixed-header-actions, thead tr.fixed-header {
+        position: static !important;
+        width: 100% !important;
+        height: auto !important;
+      }
+      > thead > tr:not(.fixed-header-placeholder) {
+        display: flex;
+        flex-wrap: wrap;
+        > th { width: auto !important; }
+      }
+      > tbody > tr {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        align-items: center;
+        margin-block: 8px;
+        border: 1px solid $lightGrayTwo;
+        > td {
+          grid-column: span 2;
+          min-width: 0;
+          width: auto !important;
+          white-space: normal;
+          overflow-wrap: anywhere;
+          &::before {
+            content: attr(data-title);
+            display: block;
+            font-size: 12px;
+            font-weight: 600;
+          }
+          &.metric-cell { grid-column: span 1; height: auto; }
+          &.actions, &[colspan] { grid-column: 1 / -1; }
+          &.actions::before { content: none; }
+        }
+      }
     }
   }
 }

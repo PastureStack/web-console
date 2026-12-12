@@ -85,13 +85,17 @@ export default Component.extend({
     }
 
     next(() => {
-      this.set('tooltipModel', out);
+      if ( !this.isDestroying && !this.isDestroyed ) {
+        this.set('tooltipModel', out);
+      }
     });
   }.property('prefix', 'lastValue', 'formatter'),
 
   create() {
     var svg = d3.select(this.$()[0])
       .append('svg:svg')
+      .attr('viewBox', `0 0 ${this.get('width')} ${this.get('height')}`)
+      .attr('preserveAspectRatio', 'none')
       .attr('width', '100%')
       .attr('height', '100%');
 
@@ -100,19 +104,19 @@ export default Component.extend({
       .attr('id', this.get('gradientId'))
       .attr('x1', '0%')
       .attr('y1', '0%')
-      .attr('x2', '100%')
+      .attr('x2', '0%')
       .attr('y2', '100%')
       .attr('spreadMethod', 'pad');
 
     gradient.append('svg:stop')
       .attr('offset', '0%')
       .attr('stop-color', this.typePath())
-      .attr('stop-opacity', '1');
+      .attr('stop-opacity', '0.28');
 
     gradient.append('svg:stop')
       .attr('offset', '100%')
       .attr('stop-color', this.typePath())
-      .attr('stop-opacity', '.1');
+      .attr('stop-opacity', '0.03');
 
     this.set('svg', svg);
     this.set('x', d3.scaleLinear());
@@ -131,9 +135,9 @@ export default Component.extend({
 
     this.updateLine();
 
-    svg.append('path')
-      .attr('class', `spark-path ${this.get('type')}-path`)
-      .attr('d', line(this.get('data')));
+    svg.append('path').attr('class', 'spark-area');
+    svg.append('path').attr('class', `spark-path ${this.get('type')}-path`);
+    svg.append('circle').attr('fill', this.typePath()).attr('r', 2);
 
     this.update();
   },
@@ -181,20 +185,24 @@ export default Component.extend({
     var height = this.get('height');
 
     if (svg && data && x && y && line) {
-      x.domain([0, data.get('length') - 1]);
-      x.range([0, width - 1]);
+      // A single reading is a point, never an invented history of zeroes.
+      x.domain([0, Math.max(1, data.length - 1)]);
+      x.range([2, width - 2]);
 
       var min = this.get('min') === null ? d3.min(data) : this.get('min');
-      var max = this.get('max') === null ? d3.max(data) : this.get('max');
-      y.domain([min, max]);
-      y.range([height, 0]);
-      y.rangeRound([height, 0]);
-
-      //console.log('update', data[data.length-2], data[data.length-1], x.domain(), x.range(), y.domain(), y.range());
-      svg.selectAll('path')
-        .data([data])
+      var max = Math.max(this.get('max') || 0, d3.max(data) || 0);
+      // A collapsed [0, 0] domain maps zero to the middle of the chart.
+      y.domain([min, max > min ? max : min + 1]).range([height - 2, 2]);
+      line.y0(height - 2);
+      svg.select('.spark-area')
         .style('fill', `url(${window.location.pathname}#${this.get('gradientId')})`)
-        .attr('d', line);
+        .attr('d', data.length > 1 ? line(data) : null);
+      svg.select('.spark-path').attr('fill', 'none')
+        .attr('d', data.length > 1 ? line.lineY1()(data) : null);
+      svg.select('circle')
+        .attr('visibility', data.length ? 'visible' : 'hidden')
+        .attr('cx', width - 2)
+        .attr('cy', data.length ? y(data[data.length - 1]) : null);
     }
-  }.observes('data', 'data.[]'),
+  }.observes('data', 'data.[]', 'max', 'min'),
 });
