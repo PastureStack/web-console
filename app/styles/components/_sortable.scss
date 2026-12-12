@@ -250,6 +250,7 @@ TH.sortable {
 }
 
 @media (min-width: 695px) {
+  .container-table.table-fit-content > table.grid,
   table.grid.container-table.table-fit-content {
     > thead th[data-column-role-resolved] {
       white-space: normal;
@@ -269,6 +270,7 @@ TH.sortable {
 
   // A service sidebar can leave a narrow panel even on a desktop viewport.
   @container sortable-table-host (max-width: 821px) {
+    .container-table.table-fit-content > table.grid:not(.table-column-measuring),
     table.grid.container-table.table-fit-content:not(.table-column-measuring) {
       display: block;
       width: 100% !important;

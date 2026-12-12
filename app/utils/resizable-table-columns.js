@@ -343,6 +343,11 @@ export function fitWidths(widths, profiles = null) {
   return widths.map((width) => clampInitialWidth(width));
 }
 
+// Ember puts classNames on the sortable-table wrapper, not its inner grid.
+export function isContainerStatsTable(table) {
+  return table.matches('.container-table.table-fit-content, .container-table.table-fit-content > table');
+}
+
 // Compact only auto-sized container statistics. Preserve user-resized columns
 // and allow real overflow when optional columns cannot fit legibly.
 export function fitContainerWidths(widths, availableWidth, profiles) {
@@ -908,7 +913,7 @@ TableColumnManager.prototype.autoFit = function(state) {
 
   let available = hostAvailableWidth(state.table);
 
-  if ( state.table.classList.contains('container-table') && state.table.classList.contains('table-fit-content') ) {
+  if ( isContainerStatsTable(state.table) ) {
     state.widths = fitContainerWidths(natural, available, state.profiles);
   } else {
     state.widths = state.table.classList.contains('table-fit-content') ?

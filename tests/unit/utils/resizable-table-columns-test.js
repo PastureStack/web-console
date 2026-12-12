@@ -4,6 +4,7 @@ import {
   columnRoleFromName,
   distributeWidths,
   fitContainerWidths,
+  isContainerStatsTable,
   fitWidths,
   hasHorizontalOverflow,
   profileForColumn,
@@ -11,6 +12,17 @@ import {
 } from 'ui/utils/resizable-table-columns';
 
 module('Unit | Utility | resizable table columns');
+
+test('only the actual container table inside the sortable wrapper opts in', function(assert) {
+  let wrapper = document.createElement('div');
+
+  wrapper.className = 'container-table table-fit-content table-column-scroll-host';
+  wrapper.innerHTML = '<table class="fixed grid sortable-table lacsso"><tbody><tr><td><table></table></td></tr></tbody></table>';
+  assert.ok(isContainerStatsTable(wrapper.firstChild));
+  assert.notOk(isContainerStatsTable(wrapper.querySelector('td table')));
+  wrapper.className = 'storage-table table-fit-content';
+  assert.notOk(isContainerStatsTable(wrapper.firstChild));
+});
 
 test('service and host metrics fit the actual panel with long names and four graphs', function(assert) {
   let roles = ['state', 'name', 'metric', 'metric', 'metric', 'metric', 'ip', 'host', 'actions'];

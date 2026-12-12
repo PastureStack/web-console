@@ -36,7 +36,8 @@ test('visible metrics start with one real sample and retain the RMS window', fun
 test('a single sample is a dot and an idle series stays on the baseline', function(assert) {
   let el = document.createElement('span');
   let subject = run(() => createOwned(Spark, {
-    renderer: inertRenderer(), $: () => [el], type:'cpu', width:72, height:25, data:A([0]), max:0
+    renderer: inertRenderer(), intl: EmberObject.create(), $: () => [el],
+    type:'cpu', width:72, height:25, data:A([0]), max:0
   }, 'component'));
 
   try {
