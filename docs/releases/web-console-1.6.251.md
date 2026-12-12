@@ -33,3 +33,11 @@ semantics. Regression cases cover legitimate build calls, callback failures
 and root paths containing braces. Legacy Glob/inflight copies are removed,
 not accepted through a new vulnerability exception. Original npm findings and
 the existing exact Minimatch backport qualification remain separate evidence.
+
+The withdrawn braces advisory was rechecked on 2026-12-12 against the GitHub
+advisory API and npm registry: no patched version exists and 3.0.3 remains
+latest. Its seven locked nodes and build-only dependency closure still match
+the reviewed boundary. A fresh lock-only npm audit reported 0 Critical, 0 High
+and 10 Moderate; the raw report is retained separately from qualification.
+The time-bounded review expires on 2026-12-19. A changed dependency closure,
+new advisory, shipped node or expired review continues to block publication.

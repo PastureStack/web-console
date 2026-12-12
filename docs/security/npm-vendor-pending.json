@@ -7,8 +7,8 @@
   "advisoryWithdrawnAt": "2026-10-23T12:53:02Z",
   "upstreamPatchedVersion": null,
   "upstreamLatestVersion": "3.0.3",
-  "reviewedAt": "2026-12-03T15:53:10Z",
-  "reviewUntil": "2026-12-10",
+  "reviewedAt": "2026-12-12T09:03:19Z",
+  "reviewUntil": "2026-12-19",
   "officialStatusSources": [
     "https://github.com/advisories/GHSA-vfj7-8cjw-p6xm",
     "https://api.github.com/advisories/GHSA-vfj7-8cjw-p6xm",
@@ -16,18 +16,18 @@
   ],
   "currentAuditEvidence": {
     "npmVersion": "12.0.2",
-    "nodeVersion": "24.20.0",
+    "nodeVersion": "24.22.3",
     "scope": "exact-lock-only audit; native Node 24.22.3 CI still required",
-    "checkedAt": "2026-12-03T15:53:10Z",
-    "rawReportSha256": "998c644f30b62be567afbde1e898f8744d29996ff3527e4859969619d15b406b",
+    "checkedAt": "2026-12-12T09:03:19Z",
+    "rawReportSha256": "fdf9ebf1bc3fc743301d3cfa13cde4bba7c4985f10aac66ac840443f86bb6a10",
     "advisoryPresent": false,
     "totals": {
       "info": 0,
       "low": 0,
-      "moderate": 52,
+      "moderate": 10,
       "high": 0,
       "critical": 0,
-      "total": 52
+      "total": 10
     }
   },
   "scope": "controlled-dev-build-inputs-only",
@@ -35,7 +35,7 @@
   "publicationBlockedIfShippedNodes": true,
   "shippedNodes": [],
   "boundaryEvidence": [
-    "Official GitHub advisory API and npm registry rechecked 2026-12-03: withdrawal remains 2026-10-23T12:53:02Z and latest braces remains 3.0.3 with no first patched version. The unchanged braces reverse closure retains its exact identities and build-only boundary. Fresh patched lock audit reports 52 Moderate, zero High/Critical and no withdrawn advisory; no runtime not-affected claim is made.",
+    "Official GitHub advisory API and npm registry rechecked 2026-12-12: withdrawal remains 2026-10-23T12:53:02Z and latest braces remains 3.0.3 with no first patched version. The unchanged seven-node braces reverse closure and nine lock edges passed exact identity and build-only boundary validation. Fresh patched lock audit reports 10 Moderate, zero High/Critical and no withdrawn advisory; no runtime not-affected claim is made.",
     "The exact reverse lock dependency closure below is dev:true and is not reachable from package-lock root production dependencies.",
     "The closure enters through ember-cli, a build CLI. The gate checks literal imports in app/config/vendor JavaScript and ember-cli-build.js; only the exact build entry require('ember-cli/lib/broccoli/ember-app') may reach this closure. This static check is not packaged-browser proof.",
     "CI builds an immutable checkout with npm ci --ignore-scripts; this decision does not authorize running a build on untrusted patterns or shipping these nodes.",
