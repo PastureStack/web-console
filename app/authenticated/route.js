@@ -310,7 +310,49 @@ export default Route.extend(Subscribe, PromiseToCb, {
   },
 
   loadPublicSettings() {
-    return this.get('userStore').find('setting', null, {url: 'setting', forceReload: true, filter: {all: 'false'}});
+    return this.get('settings').refreshPublic();
+  },
+
+  subscribeConnected() {
+    this._super.apply(this, arguments);
+    return this.refreshPublicSettings();
+  },
+
+  subscribePing() {
+    this._super.apply(this, arguments);
+    // The existing socket heartbeat is the recovery boundary; do not create
+    // another timer or discard working settings during a transient restart.
+    if ( this.get('publicSettingsRefreshError') ) {
+      return this.refreshPublicSettings();
+    }
+  },
+
+  refreshPublicSettings() {
+    let access = this.get('access');
+    let metadata = this.get('subscribeSocket').getMetadata();
+    let generation = metadata.authGeneration;
+    let projectId = metadata.projectId;
+    const current = () => !this.isDestroying && !this.isDestroyed &&
+      generation === access.captureGeneration() &&
+      projectId === this.get(`tab-session.${C.TABSESSION.PROJECT}`);
+
+    if ( !current() ) {
+      return resolve({status: 'stale'});
+    }
+
+    return resolve().then(() => {
+      if ( current() ) { return this.get('settings').refreshPublic(); }
+    }).then(() => {
+      if ( !current() ) { return {status: 'stale'}; }
+      this.set('publicSettingsRefreshError', null);
+      return {status: 'ready'};
+    }, (error) => {
+      if ( !current() ) { return {status: 'stale'}; }
+      // Keep only a diagnostic status, never response bodies or credentials.
+      let status = Errors.status(error) || 0;
+      this.set('publicSettingsRefreshError', {status});
+      return {status: 'retry-on-heartbeat', httpStatus: status};
+    });
   },
 
   loadSecrets() {

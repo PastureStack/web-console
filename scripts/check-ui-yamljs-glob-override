@@ -36,10 +36,7 @@ else:
     yamljs = packages.get("node_modules/yamljs", {})
     if yamljs.get("version") != "0.3.0":
         fail("YAMLJS_LOCK_VERSION_UNEXPECTED", actual=yamljs.get("version"), expected="0.3.0")
-    expected_build_debt = {
-        "node_modules/yamljs/node_modules/glob": "7.2.3",
-        "node_modules/yamljs/node_modules/inflight": "1.0.6",
-    }
+    expected_build_debt = {}
     actual_build_debt = {
         path: meta.get("version")
         for path, meta in packages.items()
@@ -54,7 +51,7 @@ if failures:
     print(f"failure_count={failures}")
     sys.exit(1)
 
-print(f"UI_YAMLJS_BUILD_DEBT_RECORDED yamljs=0.3.0 glob=7.2.3 inflight=1.0.6 lockfile={lock_path} package_count={package_count}")
-print("The legacy YAML parser remains build-only. Its declared dependency graph is fail-closed here and in the exact P1 deprecation inventory instead of being force-overridden across incompatible APIs.")
+print(f"UI_YAMLJS_GLOB_FIXED yamljs=0.3.0 glob=14.0.6 inflight=absent lockfile={lock_path} package_count={package_count}")
+print("The legacy YAML parser remains build-only; its audited synchronous CLI calls use the existing tested callback/default compatibility entry on official Glob 14.0.6.")
 print("failure_count=0")
 PY

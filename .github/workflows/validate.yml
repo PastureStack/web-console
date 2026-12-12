@@ -145,7 +145,9 @@ jobs:
               elif [[ "$VALIDATION_SCOPE" = lb-upgrade ]]; then
                 python -B scripts/test-lb-upgrade-test-coverage.py
                 node scripts/check-ui-security-patch-compat.js
-                test_filter='/(new balancer|load balancer image|image reference)/i'
+                node --test scripts/test-glob-legacy-consumers.cjs
+                node scripts/node24-lock-smoke.js
+                test_filter='/(new balancer|load balancer image|image reference|Unit \| Service \| settings|Unit \| Route \| authenticated|subscribe auth session)/i'
               fi
               if [[ "$VALIDATION_SCOPE" = lb-upgrade ]]; then
                 CHROME_BIN=$(command -v google-chrome) ./node_modules/.bin/ember test \

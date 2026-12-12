@@ -15,8 +15,8 @@ from pathlib import Path
 lock_path = Path("docs/baselines/npm-package-lock.sass-replacement.node24-ignore-scripts.json")
 lock = json.loads(lock_path.read_text(encoding="utf-8"))
 
-expected_count = 98
-expected_sha256 = "5658ca781209c90f2dc7f546cc4f10cc8afde478c33cd330c975a128ce8ca511"
+expected_count = 38
+expected_sha256 = "37f4f2d20443b1a9f756b4160366b93e539ea1471e45115552e9b61574b01e74"
 hits = []
 for package_path, meta in sorted(lock.get("packages", {}).items()):
     if not package_path or not meta.get("deprecated"):

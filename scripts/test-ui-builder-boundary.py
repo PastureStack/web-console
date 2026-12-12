@@ -162,7 +162,7 @@ class BuilderBoundaryTests(unittest.TestCase):
         self.assertIn('"$VALIDATION_SCOPE" = dependency-security || "$VALIDATION_SCOPE" = host-disk', host_tests)
         self.assertIn("test_filter='legacy context partial'", host_tests)
         self.assertIn("test_filter='Unit | Model | host'", host_tests)
-        self.assertIn("test_filter='/(new balancer|load balancer image|image reference)/i'", host_tests)
+        self.assertIn(r"test_filter='/(new balancer|load balancer image|image reference|Unit \| Service \| settings|Unit \| Route \| authenticated|subscribe auth session)/i'", host_tests)
         self.assertIn('python -B scripts/check-lb-upgrade-test-coverage.py', host_tests)
         self.assertIn('--reporter tap', host_tests)
         self.assertIn('full|dependency-security|host-disk|lb-upgrade|sbom)', SCRIPT.read_text(encoding="utf-8"))

@@ -1,5 +1,5 @@
 import { alias } from '@ember/object/computed';
-import { Promise } from 'rsvp';
+import { Promise, resolve } from 'rsvp';
 import { isArray } from '@ember/array';
 import Evented from '@ember/object/evented';
 import Service, { service } from '@ember/service';
@@ -103,6 +103,45 @@ export default Service.extend(Evented, {
 
   loadAll() {
     return this.get('userStore').find('setting');
+  },
+
+  refreshPublic() {
+    // Initial loading and subscription reconnects share one request. Public
+    // settings must be re-read after a Server update, never widened to all.
+    let access = this.get('access');
+    let generation = access.captureGeneration();
+    if ( this._publicRefresh ) {
+      if ( this._publicRefreshGeneration === generation ) {
+        return this._publicRefresh;
+      }
+      // A new login must not inherit a request made with the previous token.
+      // Finish the old read first so it cannot later overwrite the fresh one.
+      return this._publicRefresh.then(() => this.refreshPublic(), () => this.refreshPublic());
+    }
+
+    let pending = resolve().then(() => {
+      if ( generation !== access.captureGeneration() ) { return []; }
+      return this.get('userStore').find('setting', null, {
+        url: 'setting', forceReload: true, filter: {all: 'false'},
+      }).then((settings) => {
+        if ( generation !== access.captureGeneration() ) { return []; }
+        // Classic computed consumers observe the dynamic normalized key, not
+        // the underlying ActiveSetting value. A read must notify it just as a
+        // successful settings save does; refreshing the store alone is stale.
+        settings.forEach((setting) => {
+          let name = setting && typeof setting.get === 'function' ? setting.get('name') : setting && setting.name;
+          if ( typeof name === 'string' ) { this.notifyPropertyChange(normalizeName(name)); }
+        });
+        return settings;
+      });
+    }).finally(() => {
+      if ( this._publicRefresh === pending ) {
+        this._publicRefresh = null;
+      }
+    });
+    this._publicRefresh = pending;
+    this._publicRefreshGeneration = generation;
+    return pending;
   },
 
   load(names) {

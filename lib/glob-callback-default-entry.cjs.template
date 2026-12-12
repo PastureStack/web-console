@@ -5,15 +5,27 @@ const source = modernGlob && modernGlob.default && typeof modernGlob.default.has
   ? modernGlob.default : modernGlob;
 function api(pattern, options, callback) {
   if (typeof options === "function") { callback = options; options = undefined; }
-  const promise = source.glob(pattern, options);
+  if (options && options.sync) return api.sync(pattern, options);
+  const promise = Promise.resolve().then(() => source.glob(pattern, options)).then(matches =>
+    options && options.nosort ? matches : matches.sort((a, b) => a.localeCompare(b)));
   if (typeof callback === "function") {
     return promise.then(matches => { callback(null, matches); return matches; },
-      error => { callback(error); throw error; });
+      error => { callback(error); });
   }
   return promise;
 }
 for (const key of Reflect.ownKeys(source)) {
-  if (key !== "__esModule") Object.defineProperty(api, key, Object.getOwnPropertyDescriptor(source, key));
+  if (!["__esModule", "sync", "hasMagic"].includes(key)) Object.defineProperty(api, key, Object.getOwnPropertyDescriptor(source, key));
 }
+// Audited pre-v9 build consumers use callable glob, sync and hasMagic. Keep
+// their sorting and brace-detection contracts; named modern globSync/Glob and
+// the official ESM entry retain their original modern semantics.
+api.sync = function (pattern, options) {
+  const matches = source.globSync(pattern, options);
+  return options && options.nosort ? matches : matches.sort((a, b) => a.localeCompare(b));
+};
+api.hasMagic = function (pattern, options) {
+  return source.hasMagic(pattern, { magicalBraces: true, ...options });
+};
 Object.defineProperty(api, "default", {enumerable:false, configurable:true, value:api});
 module.exports = api;

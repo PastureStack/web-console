@@ -10,12 +10,16 @@ history, authorship, licenses, and dependency notices.
 
 ## Current component
 
-[Web Console **1.6.250**](https://github.com/PastureStack/web-console/releases/tag/1.6.250)
+[Web Console **1.6.251**](https://github.com/PastureStack/web-console/releases/tag/1.6.251)
 uses exact managed image versions and the packaged upgrade recommendation. A
 stale creation default cannot offer a downgrade or conceal a newer packaged
 release. Image-only submissions re-read the current service before persistence
 and after waiting, retain native rollback configuration, and fail visibly when
 the form no longer matches the current target.
+
+Open tabs refresh public recommendations when their subscription reconnects.
+Transient failures retry on the existing heartbeat; healthy tabs do not poll.
+The existing yellow update entry appears without requiring a full page reload.
 
 The optional recommendation requires Engine **0.183.398** and a Server assembly
 that supplies it. Older compatible Engines retain the creation-default fallback.
@@ -23,10 +27,12 @@ The optional [Bridge **0.2.37**](https://github.com/PastureStack/web-console/rel
 keeps its existing wire contract. Deploy through the
 [Server guide](https://github.com/PastureStack/server#quick-start).
 
-This release updates the affected build dependencies and records actual Sass,
-Webpack and embedded noVNC source ownership in the artifact SBOM. Source
+Release artifacts record actual Sass, Webpack and embedded noVNC source
+ownership in the artifact SBOM. Source
 inventory and advisory-index completeness remain separate claims.
-See the [release note](docs/releases/web-console-1.6.250.md) and
+Build inputs use official cross-spawn 7.1.1 and Glob 14.0.6 throughout, with
+the existing tested compatibility entry for legacy build consumers.
+See the [release note](docs/releases/web-console-1.6.251.md) and
 [browser coverage boundaries](docs/security/browser-advisories.md).
 
 ## Features and operator guides

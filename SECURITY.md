@@ -2,8 +2,8 @@
 
 ## Supported state
 
-The maintained compatibility release is the pure numeric `1.6.125` line used
-by the current PastureStack Server release. Earlier branded coordinates are
+The maintained compatibility release is the current numeric Web Console version
+paired with the maintained PastureStack Server release. Earlier coordinates are
 historical records and are not current release or deployment targets.
 Authentication-provider combinations must still be validated by an
 administrator before activation.

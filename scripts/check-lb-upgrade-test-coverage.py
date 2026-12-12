@@ -15,6 +15,14 @@ REQUIRED = (
     'real custom config changes and explicit clearing still persist',
     'non TLS nullable controls cannot create an image-only metadata write',
     'existing non TLS certificate selections survive while removing TLS still clears them',
+    'public refresh bypasses stale cache and coalesces callers without loading private settings',
+    'failed public refresh preserves its rejection and can retry after either failure kind',
+    're-reading a changed setting invalidates the real managed LB candidate',
+    'a replacement session waits for the old read then fetches its own current settings',
+    'initial loading and a native reconnect use the same public refresh service',
+    'transient read failure keeps the socket and retries only on its next heartbeat',
+    'stale session and environment connections cannot initiate or complete a refresh',
+    'a synchronous refresh failure is observed without an unhandled rejection',
 )
 
 
