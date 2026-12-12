@@ -345,7 +345,7 @@ export function fitWidths(widths, profiles = null) {
 
 // Only list views opt in. Embedded editors and nested grids keep their own sizing.
 export function isListTable(table) {
-  return table.matches('table.grid.sortable-table, table.grid.paged-grid');
+  return table.matches('table.grid.sortable-table, table.grid.paged-grid, table.grid.detail-grid');
 }
 
 // Allocate a readable floor first, then share remaining space in proportion

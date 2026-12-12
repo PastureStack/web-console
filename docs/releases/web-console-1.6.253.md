@@ -3,6 +3,8 @@
 The shared pager renders its controls explicitly and keeps the page number
 in sync with the visible rows. Container, volume, secret and process lists
 share panel-aware sizing with service logs, audit logs and API key audit.
+Host ports, load balancer rules and label values wrap within their panels.
+The service links tab and stack preview share an explicit link component.
 Desktop users can still resize columns. Narrow panels use labelled rows.
 
 Deploy through a Server release that pins this archive. Check the loaded JS

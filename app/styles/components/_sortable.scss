@@ -250,11 +250,20 @@ TH.sortable {
 }
 
 @media (min-width: 695px) {
-  table.grid:is(.sortable-table, .paged-grid):not(.table-column-measuring) {
+  table.grid:is(.sortable-table, .paged-grid, .detail-grid):not(.table-column-measuring) {
     > thead th[data-column-role-resolved] {
       white-space: normal;
       overflow-wrap: anywhere;
       .icon-stack { padding-inline: 3px; }
+    }
+    &.detail-grid > tbody > tr > td:not([colspan]):not(.actions) {
+      white-space: normal;
+      overflow-wrap: anywhere;
+      pre, code, a {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        max-width: 100%;
+      }
     }
     > tbody > tr > td.metric-cell,
     > thead th[data-column-role-resolved="metric"] {
@@ -269,7 +278,7 @@ TH.sortable {
 
   // A service sidebar can leave a narrow panel even on a desktop viewport.
   @container sortable-table-host (max-width: 819px) {
-    table.grid:is(.sortable-table, .paged-grid):not(.table-column-measuring) {
+    table.grid:is(.sortable-table, .paged-grid, .detail-grid):not(.table-column-measuring) {
       display: block;
       width: 100% !important;
       min-width: 0 !important;
@@ -415,12 +424,13 @@ body.table-column-resizing * {
 @media (max-width: 694px) {
   // The search controls are children of thead. A zero-height heading would
   // paint the controls over the first record when switching to cards.
-  table.grid:is(.sortable-table, .paged-grid) {
+  table.grid:is(.sortable-table, .paged-grid, .detail-grid) {
     width: 100% !important;
     min-width: 0 !important;
     margin-top: 0 !important;
     > thead {
       height: auto;
+      > tr:not(.fixed-header) > th { width: auto !important; min-width: 0; }
       > tr.fixed-header-placeholder { display: none; }
       > tr.fixed-header {
         display: grid;
@@ -460,6 +470,7 @@ body.table-column-resizing * {
           overflow-wrap: anywhere;
         }
         &::before { white-space: normal; }
+        pre, code { white-space: pre-wrap; overflow-wrap: anywhere; }
         &.metric-cell {
           grid-column: span 1;
           height: auto;
@@ -561,7 +572,7 @@ body.table-column-resizing * {
   }
 
   // Override desktop nowrap/overflow-wrap after the grid has been sized.
-  table.grid:is(.sortable-table, .paged-grid) > tbody > tr > td:not([colspan]) {
+  table.grid:is(.sortable-table, .paged-grid, .detail-grid) > tbody > tr > td:not([colspan]) {
     overflow-wrap: anywhere;
     white-space: normal;
   }

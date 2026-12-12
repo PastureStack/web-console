@@ -26,7 +26,9 @@ test('only the actual container table inside the sortable wrapper opts in', func
   assert.ok(isListTable(wrapper.firstChild));
   wrapper.firstChild.className = 'grid';
   assert.notOk(isListTable(wrapper.firstChild));
-  wrapper.firstChild.classList.add('paged-grid');
+  wrapper.firstChild.className = 'grid detail-grid';
+  assert.ok(isListTable(wrapper.firstChild));
+  wrapper.firstChild.className = 'grid paged-grid';
   assert.ok(isListTable(wrapper.firstChild));
 });
 
