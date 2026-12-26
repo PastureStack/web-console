@@ -7,8 +7,8 @@
   "advisoryWithdrawnAt": "2026-10-23T12:53:02Z",
   "upstreamPatchedVersion": null,
   "upstreamLatestVersion": "3.0.3",
-  "reviewedAt": "2026-12-12T09:03:19Z",
-  "reviewUntil": "2026-12-19",
+  "reviewedAt": "2026-12-26T16:06:50Z",
+  "reviewUntil": "2027-01-02",
   "officialStatusSources": [
     "https://github.com/advisories/GHSA-vfj7-8cjw-p6xm",
     "https://api.github.com/advisories/GHSA-vfj7-8cjw-p6xm",
@@ -17,9 +17,9 @@
   "currentAuditEvidence": {
     "npmVersion": "12.0.2",
     "nodeVersion": "24.22.3",
-    "scope": "exact-lock-only audit; native Node 24.22.3 CI still required",
-    "checkedAt": "2026-12-12T09:03:19Z",
-    "rawReportSha256": "fdf9ebf1bc3fc743301d3cfa13cde4bba7c4985f10aac66ac840443f86bb6a10",
+    "scope": "Node 24.22.3 npm 12.0.2 lock-only audit before the independent release build",
+    "checkedAt": "2026-12-26T16:06:50Z",
+    "rawReportSha256": "bc6ddd17fab7b642ad2e9b19b5786582f1ee57c31590e869402863d3b5fe1200",
     "advisoryPresent": false,
     "totals": {
       "info": 0,

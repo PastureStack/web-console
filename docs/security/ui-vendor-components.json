@@ -60,16 +60,16 @@
     {
       "id": "semver",
       "name": "semver",
-      "version": "5.7.2",
-      "purl": "pkg:npm/semver@5.7.2",
+      "version": "5.7.3",
+      "purl": "pkg:npm/semver@5.7.3",
       "license": "ISC",
       "modified": true,
       "inputs": [
         "vendor/semver/semver-global.js"
       ],
       "files": {
-        "vendor/semver/semver-global.js": "d3c2df6e4e516f21e66e52675f1baf85ba753842fb3f603827f8815ecbc41e9b",
-        "vendor/semver/UPSTREAM.md": "ccb1ec65245dd0a1a38903c03a705b60f286ed857d21939d02943023acaa3a8d",
+        "vendor/semver/semver-global.js": "e0d6058c247afeb28bfd8dfce6a26d4383339efd190f8e9c7065b246bd372074",
+        "vendor/semver/UPSTREAM.md": "272d29f2cffb5f422501caa277831d4588e54df043852402ce6b7a81eee0f538",
         "vendor/semver/LICENSE": "4ec3d4c66cd87f5c8d8ad911b10f99bf27cb00cdfcff82621956e379186b016b"
       },
       "provenance": "vendor/semver/UPSTREAM.md: frozen Browserify standalone bundle."
