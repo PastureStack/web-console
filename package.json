@@ -1,6 +1,6 @@
 {
   "name": "@pasturestack/web-console",
-  "version": "1.6.253",
+  "version": "1.6.254",
   "private": true,
   "description": "PastureStack browser console for the compatible control platform.",
   "repository": {
@@ -132,7 +132,7 @@
     "qunit": "2.26.0",
     "rimraf": "file:vendor/rimraf-callback-compat/rimraf-6.1.3.tgz",
     "rtlcss": "4.3.0",
-    "semver": "7.8.5",
+    "semver": "7.8.6",
     "serialize-javascript": "7.1.3",
     "shell-quote": "1.11.0",
     "socket.io-client": "4.8.3",

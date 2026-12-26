@@ -966,7 +966,7 @@ function expectCurrentEmberAndJQueryRuntime() {
 function expectBrowserifyReplacementVendorGlobals() {
   const expected = {
     "vendor/ansi-up/ansi-up-global.js": "a50281fdb1fbe71cf638f09e897d4f5b153a418f731be2db410c796982f75682",
-    "vendor/semver/semver-global.js": "d3c2df6e4e516f21e66e52675f1baf85ba753842fb3f603827f8815ecbc41e9b",
+    "vendor/semver/semver-global.js": "e0d6058c247afeb28bfd8dfce6a26d4383339efd190f8e9c7065b246bd372074",
     "vendor/shell-quote/shell-quote-global.js": "bb1719d929d5435124120975b8df02c9084aea3907688d6125d0a80cf8665b8d",
   };
   const sandbox = { window: {}, self: {}, exports: undefined, module: undefined, define: undefined };
@@ -1025,7 +1025,7 @@ function expectBrowserifyReplacementVendorGlobals() {
   if (!ansiHtml.includes("red") || ansiHtml.includes("&amp;lt;")) {
     fail(`vendored ansi_up smoke failed: ${ansiHtml}`);
   }
-  console.log("browserify-replacement-vendor-smoke-ok semver=5.7.2 shell-quote=1.11.0 ansi_up=6.0.6");
+  console.log("browserify-replacement-vendor-smoke-ok semver=5.7.3 shell-quote=1.11.0 ansi_up=6.0.6");
 }
 
 function expectCommonmarkBrowserGlobal(file) {
