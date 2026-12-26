@@ -10,8 +10,9 @@ history, authorship, licenses, and dependency notices.
 
 ## Current component
 
-[Web Console **1.6.253**](https://github.com/PastureStack/web-console/releases/tag/1.6.253)
-shows the first CPU, memory, network and storage sample as a point. Idle
+[Web Console **1.6.254**](https://github.com/PastureStack/web-console/releases/tag/1.6.254)
+includes the patched semver bundle and updated CSS build dependency.
+CPU, memory, network and storage charts show the first sample as a point. Idle
 series stay on the baseline. Paged lists fit the available panel. Narrow views use labelled
 rows. Desktop users can still adjust column widths.
 
@@ -37,7 +38,7 @@ ownership in the artifact SBOM. Source
 inventory and advisory-index completeness remain separate claims.
 Build inputs use official cross-spawn 7.1.1 and Glob 14.0.6 throughout, with
 the existing tested compatibility entry for legacy build consumers.
-See the [release note](docs/releases/web-console-1.6.253.md) and
+See the [release note](docs/releases/web-console-1.6.254.md) and
 [browser coverage boundaries](docs/security/browser-advisories.md).
 
 ## Features and operator guides
