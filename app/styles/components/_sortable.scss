@@ -4,6 +4,12 @@ $midGrayDark: null !default;
 $table-bg-hover: null !default;
 $well-bg: null !default;
 
+// The vendor transition on all properties otherwise keeps the old header
+// width for 300 ms after a narrower panel switches from rows to cards.
+table.grid.lacsso > thead.lacsso > tr {
+  transition-property: background-color, border-color, color;
+}
+
 .sortable-table {
   .fixed-header,
   .fixed-header-actions {
@@ -452,7 +458,16 @@ body.table-column-resizing * {
             white-space: normal;
             overflow-wrap: anywhere;
           }
-          .icon-stack { padding-inline: 2px; }
+
+          // Inline padding alone left only 4px for a full-size sort arrow.
+          .icon-stack {
+            display: inline-block;
+            width: 1em;
+            height: 1em;
+            padding: 0;
+            vertical-align: middle;
+            line-height: 1;
+          }
         }
         > th[data-column-role-resolved="actions"] { display: none; }
       }

@@ -183,6 +183,12 @@ export default Component.extend(NewOrEdit, {
     let rules = this.get('service.lbConfig.portRules');
     let errors = [];
     let seen = {};
+    // Some persisted same-environment selectors explicitly carry weight 1.
+    // Only an unchanged LB configuration can take the native image-only path.
+    let unchangedForImage = this.get('editing') && this.get('upgradeImage')+'' === 'true' &&
+      this.get('existing.lbConfig') &&
+      comparableMetadata('lbConfig', serialized(this.get('service.lbConfig'))) ===
+      comparableMetadata('lbConfig', serialized(this.get('existing.lbConfig')));
 
     // Set ports and publish on the launch config
     // And also do a bunch of validation while we're here
@@ -219,7 +225,7 @@ export default Component.extend(NewOrEdit, {
             return;
           }
 
-          if ( !rule.environment ) {
+          if ( !rule.environment && !(unchangedForImage && !rule.region && wgtStr === '1') ) {
             errors.push(intl.t('newBalancer.error.missingEnvironment'));
             return;
           }
