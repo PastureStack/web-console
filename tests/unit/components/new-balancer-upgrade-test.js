@@ -99,6 +99,51 @@ function setup(extra = {}) {
   };
 }
 
+function weightedSelector(options = {}, extra = {}) {
+  let fixture = setup(Object.assign({validateRules: NewBalancerComponent.proto().validateRules}, extra));
+  let rule = Object.assign({protocol: 'http', selector: 'qa=local', sourcePort: 19092, targetPort: 80, weight: 1}, options);
+  let edited = PortRule.create(Object.assign({access: 'internal', isSelector: true, validationErrors() { return A(); }}, rule));
+  fixture.existing.set('lbConfig.portRules', [Object.assign({}, rule)]);
+  fixture.service.set('lbConfig.portRules', A([edited]));
+  return fixture;
+}
+
+test('image-only upgrade keeps a saved local selector with weight one and no environment', async function(assert) {
+  let fixture = weightedSelector();
+  let before = snapshot(fixture.existing.get('lbConfig'));
+  await fixture.save();
+  assert.deepEqual(fixture.component.get('ruleErrors'), []);
+  assert.deepEqual(fixture.requests.map((req) => req.method), ['POST'], 'native action only');
+  assert.equal(fixture.requests[0].data.inServiceStrategy.launchConfig.imageUuid, NEW_IMAGE);
+  assert.deepEqual(snapshot(fixture.existing.get('lbConfig')), before);
+  assert.strictEqual(fixture.service.get('lbConfig.portRules.firstObject.weight'), 1);
+  assert.deepEqual(fixture.callbacks, [true]);
+  assert.false(fixture.component.get('saving'));
+  destroyOwned(fixture.component);
+});
+
+test('the saved local selector exception cannot suppress rule validation', function(assert) {
+  let cases = [
+    [{}, {editing: false}, {}, 'missingEnvironment'],
+    [{}, {upgradeImage: 'false'}, {}, 'missingEnvironment'],
+    [{region: 'west'}, {}, {}, 'missingEnvironment'],
+    [{weight: 2}, {}, {}, 'missingEnvironment'],
+    [{weight: -1}, {}, {}, 'invalidWeight'],
+    [{}, {}, {selector: 'qa=changed'}, 'missingEnvironment'],
+    [{}, {}, {sourcePort: 0}, 'noSourcePort'],
+    [{targetPort: 70000}, {}, {}, 'invalidTargetPort'],
+    [{selector: ''}, {}, {}, 'noTarget'],
+  ];
+  cases.forEach(([original, mode, changed, key]) => {
+    let fixture = weightedSelector(original, mode);
+    fixture.service.get('lbConfig.portRules.firstObject').setProperties(changed);
+    fixture.component.validateRules();
+    assert.ok(fixture.component.get('ruleErrors').includes('newBalancer.error.' + key), key);
+    assert.deepEqual(fixture.requests, []);
+    destroyOwned(fixture.component);
+  });
+});
+
 async function turn() {
   for (let i = 0; i < 20; i++) {
     await resolve();

@@ -1,4 +1,7 @@
+import { arrayIncludes } from 'ui/helpers/array-includes';
+import { createCache, getValue } from '@glimmer/tracking/primitives/cache';
 import EmberObject from '@ember/object';
+import ProcessPool from 'ui/models/processpool';
 import { A } from '@ember/array';
 import { later, run } from '@ember/runloop';
 import { module, test } from 'qunit';
@@ -8,6 +11,49 @@ import inertRenderer from '../../helpers/inert-renderer';
 import { createOwned, destroyOwned } from '../../helpers/owned-subject';
 
 module('Unit | Component | sortable table');
+
+test('card titles follow translated headers, locale and visibility without undefined labels', function(assert) {
+  // ember-intl exposes a getter for its locale. It is not an Ember property set on intl.
+  let selection = EmberObject.create({code: 'en-us'});
+  let intl = {
+    get primaryLocale() { return selection.get('code'); },
+    t(key) {
+      assert.strictEqual(key, 'generic.name');
+      return this.primaryLocale === 'zh-tw' ? '名稱' : 'Name';
+    },
+  };
+  let headers = A([
+    EmberObject.create({name: 'name', translationKey: 'generic.name', displayName: 'Stale'}),
+    EmberObject.create({name: 'plain', displayName: 'Host'}),
+    EmberObject.create({name: 'extra'}),
+    EmberObject.create({name: 'more', isActions: true}),
+  ]);
+  let table;
+  run(() => {
+    table = createOwned(SortableTableComponent, {
+      renderer: inertRenderer(), prefs: EmberObject.create(), intl,
+      headers, body: A([]), sortBy: 'name', paging: false,
+    }, 'component');
+  });
+  assert.deepEqual(table.get('dt'), {name: 'Name: ', plain: 'Host: ', extra: '', more: ''});
+  assert.strictEqual(table.get('dt'), table.get('dt'), 'rows share the same title map');
+  run(() => selection.set('code', 'zh-tw'));
+  assert.strictEqual(table.get('dt.name'), '名稱: ');
+  run(() => table.get('columnOptions').objectAt(1).set('visible', false));
+  assert.strictEqual(table.get('dt.plain'), undefined);
+  assert.strictEqual(table.get('dt.name'), '名稱: ');
+  run(() => selection.set('code', 'en-us'));
+  assert.strictEqual(table.get('dt.name'), 'Name: ');
+  destroyOwned(table);
+});
+
+test('pool names do not disappear when the whole name is a common suffix', function(assert) {
+  let row = ProcessPool.create({name: 'ExecutorService'});
+  assert.strictEqual(row.get('displayName'), 'ExecutorService');
+  row.set('name', 'CoreExecutorService');
+  assert.strictEqual(row.get('displayName'), 'Core');
+  row.destroy();
+});
 
 function afterFilterRefresh(callback) {
   later(callback, 140);
@@ -23,6 +69,7 @@ test('it refreshes rows when a relationship is populated after initialization', 
   run(() => {
     component = createOwned(SortableTableComponent, {
       renderer: inertRenderer(),
+      intl: EmberObject.create({primaryLocale: 'en-us'}),
       prefs: EmberObject.create(),
       body,
       headers: A([
@@ -70,6 +117,7 @@ test('it refreshes rows when the relationship collection replaces the initial bo
   run(() => {
     component = createOwned(SortableTableComponent, {
       renderer: inertRenderer(),
+      intl: EmberObject.create({primaryLocale: 'en-us'}),
       prefs: EmberObject.create(),
       headers: A([
         EmberObject.create({name: 'name', searchField: 'name'}),
@@ -112,6 +160,7 @@ test('it derives initial rows after invocation attributes are received', functio
   run(() => {
     component = createOwned(SortableTableComponent, {
       renderer: inertRenderer(),
+      intl: EmberObject.create({primaryLocale: 'en-us'}),
       prefs: EmberObject.create(),
       body,
       headers: A([
@@ -143,6 +192,7 @@ test('it synchronizes page and page size without legacy string bindings', functi
   run(() => {
     component = createOwned(SortableTableComponent, {
       renderer: inertRenderer(),
+      intl: EmberObject.create({primaryLocale: 'en-us'}),
       prefs: EmberObject.create(),
       body,
       headers: A([
@@ -181,6 +231,7 @@ test('it keeps the invocation page size read-only while selecting all rows', fun
   run(() => {
     component = createOwned(SortableTableComponent, {
       renderer: inertRenderer(),
+      intl: EmberObject.create({primaryLocale: 'en-us'}),
       prefs,
       body,
       headers: A([
@@ -225,6 +276,7 @@ test('it clamps the current page immediately when live rows are removed', functi
   run(() => {
     component = createOwned(SortableTableComponent, {
       renderer: inertRenderer(),
+      intl: EmberObject.create({primaryLocale: 'en-us'}),
       prefs: EmberObject.create(),
       body,
       headers: A([
@@ -250,4 +302,48 @@ test('it clamps the current page immediately when live rows are removed', functi
   assert.deepEqual(component.get('pagedContent').mapBy('name'), ['Volume 1'], 'renders the remaining row immediately');
 
   destroyOwned(component);
+});
+
+test('membership follows in-place replacement and plain template category arrays', function(assert) {
+  const original = EmberObject.create();
+  const other = EmberObject.create();
+  const list = A([original]);
+  const member = createCache(() => arrayIncludes([list, original]));
+
+  assert.true(getValue(member));
+  run(() => list.replace(0, 1, [other]));
+  assert.false(getValue(member), 'editing a fixed-size array invalidates membership');
+  run(() => list.pushObject(original));
+  assert.true(getValue(member));
+  assert.true(arrayIncludes([['infra', 'monitoring'], 'infra']));
+  assert.false(arrayIncludes([['monitoring'], 'infra']));
+  assert.strictEqual(arrayIncludes([null, original]), undefined);
+});
+
+test('paging reports real removals once and never rewrites unchanged selection', function(assert) {
+  let first = EmberObject.create({id: 'one', name: 'first', translatedAvailableActions: A()});
+  let last = EmberObject.create({id: 'two', name: 'last', translatedAvailableActions: A()});
+  let notices = [];
+  let component;
+  run(() => {
+    component = createOwned(SortableTableComponent, {
+      renderer: inertRenderer(),
+      intl: EmberObject.create({primaryLocale: 'en-us'}),
+      prefs: EmberObject.create(),
+      body: A([first, last]),
+      headers: A([EmberObject.create({name: 'name', searchField: 'name'})]),
+      sortBy: 'name',
+      paging: true,
+      perPage: 1,
+      selectionChanged(rows) { notices.push(rows.map(row => row.id)); },
+    }, 'component');
+  });
+  component.get('pagedContent');
+  run(() => component.set('page', 2));
+  assert.deepEqual(notices, [], 'initial render and empty selection do not notify');
+  run(() => component.toggleMulti([last], []));
+  assert.deepEqual(notices, [['two']], 'explicit selection notifies');
+  run(() => component.set('page', 1));
+  assert.deepEqual(notices, [['two'], []], 'a hidden selected row is cleared once');
+  run(() => destroyOwned(component));
 });

@@ -11,6 +11,7 @@ import {
   hasHorizontalOverflow,
   profileForColumn,
   resizeWidths,
+  startResizableTableColumns,
 } from 'ui/utils/resizable-table-columns';
 
 module('Unit | Utility | resizable table columns');
@@ -149,4 +150,46 @@ test('paged lists fit long names, descriptions and commands without losing actio
       assert.ok(fitted.every(w => w >= 48));
     });
   });
+});
+
+test('list resize reuses measurements on the next frame and preserves manual widths', async function(assert) {
+  const manager = startResizableTableColumns();
+  const host = document.createElement('div');
+  const table = document.createElement('table');
+  const frame = () => new Promise(resolve => window.requestAnimationFrame(resolve));
+
+  host.style.width = '1260px';
+  table.className = 'grid fixed paged-grid';
+  table.innerHTML = '<thead><tr><th>Name</th><th>Description</th><th>Status</th></tr></thead>' +
+    '<tbody><tr><td>first</td><td>between narrow and wide views</td><td>active</td></tr></tbody>';
+  host.appendChild(table);
+  document.querySelector('#qunit-fixture').appendChild(host);
+  try {
+    await frame();
+    await frame();
+    const state = manager.states.get(table);
+    const measured = state.listNatural;
+
+    assert.ok(measured && measured.length === 3, 'initial measurements');
+    host.style.width = '940px';
+    manager.onWindowResize();
+    manager.onWindowResize();
+    assert.equal(manager.pending.filter(item => item.table === table).length, 1, 'one queued table');
+    await frame();
+    assert.strictEqual(state.listNatural, measured, 'no intrinsic remeasurement');
+    assert.equal(table.clientWidth, host.clientWidth, 'shrink without waiting for the trailing timer');
+    host.style.width = '1150px';
+    manager.onWindowResize();
+    await frame();
+    assert.equal(table.clientWidth, host.clientWidth, 'grow as space becomes available');
+    state.manual = true;
+    const before = state.widths.slice();
+
+    host.style.width = '990px';
+    manager.onWindowResize();
+    await frame();
+    assert.deepEqual(state.widths, before, 'preserve user column widths');
+  } finally {
+    host.remove();
+  }
 });

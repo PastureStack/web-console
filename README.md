@@ -41,6 +41,13 @@ the existing tested compatibility entry for legacy build consumers.
 See the [release note](docs/releases/web-console-1.6.254.md) and
 [browser coverage boundaries](docs/security/browser-advisories.md).
 
+## Container metrics and table width
+
+An empty chart is waiting for the first measurement. A point on the baseline
+means the first measurement was zero. With more samples, the chart draws a trend.
+The table uses the width left next to the sidebar. Its headings resize with
+the panel. Manually resized columns keep their width and may require scrolling.
+
 ## Features and operator guides
 
 Browser users can review switching to a visible environment or setting their

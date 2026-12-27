@@ -28,7 +28,8 @@ export default Mixin.create(ThrottledResize, {
     $(host).on('scroll', this._boundStickyHostScroll);
     let ResizeObserver = host && host.ownerDocument.defaultView.ResizeObserver;
     if ( ResizeObserver ) {
-      this._stickyHostObserver = new ResizeObserver(() => this.onResize());
+      // Do not change the observed box during a ResizeObserver delivery.
+      this._stickyHostObserver = new ResizeObserver(() => this.scheduleHostResize(host.ownerDocument.defaultView));
       this._stickyHostObserver.observe(host);
     }
   },
@@ -40,9 +41,29 @@ export default Mixin.create(ThrottledResize, {
       this._stickyHostObserver.disconnect();
       this._stickyHostObserver = null;
     }
+    if ( this._stickyResizeFrame != null ) {
+      this._stickyResizeView.cancelAnimationFrame(this._stickyResizeFrame);
+      this._stickyResizeFrame = null;
+      this._stickyResizeView = null;
+    }
     this._boundStickyWindowScroll = null;
     this._boundStickyHostScroll = null;
     this._super(...arguments);
+  },
+
+  scheduleHostResize(view) {
+    if ( this._stickyResizeFrame != null || !this._stickyHostObserver ) {
+      return;
+    }
+
+    this._stickyResizeView = view;
+    this._stickyResizeFrame = view.requestAnimationFrame(() => {
+      this._stickyResizeFrame = null;
+      this._stickyResizeView = null;
+      if ( this._stickyHostObserver && !this.isDestroying && !this.isDestroyed ) {
+        this.onResize();
+      }
+    });
   },
 
   onResize() {

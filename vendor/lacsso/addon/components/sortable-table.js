@@ -1,4 +1,5 @@
 import $ from 'jquery';
+import { createCache, getValue } from '@glimmer/tracking/primitives/cache';
 import {
   schedule,
   debounce,
@@ -29,6 +30,7 @@ function resolvedColumnKey(header, index) {
 export default Component.extend(Sortable, StickyHeader, {
   layout,
   prefs:             service(),
+  intl:              service(),
   body:              null,
   sortBy:            null,
   descending:        false,
@@ -291,17 +293,29 @@ export default Component.extend(Sortable, StickyHeader, {
   },
 
   // For data-title properties on <td>s
-  dt: computed('visibleHeaders.@each.{name,displayName}', function() {
+  get dt() {
+    // Track the same translation reads as the header, including in-place locale switches.
+    if (!this._titleCache) {
+      this._titleCache = createCache(() => this.columnTitles());
+    }
+
+    return getValue(this._titleCache);
+  },
+
+  columnTitles() {
     let out = {};
     this.get('visibleHeaders').forEach((header) => {
       let name = get(header,'name');
       if ( name ) {
-        out[name] = get(header, 'displayName') + ': ';
+        // Use the same precedence as sortable-thead, including locale changes.
+        let key = get(header, 'translationKey');
+        let label = key ? this.get('intl').t(key) : get(header, 'displayName');
+        out[name] = label ? label + ': ' : '';
       }
     });
 
     return out;
-  }),
+  },
 
   // Pick a new sort if the current column disappears.
   headersChanged: observer('visibleHeaders.@each.name', function() {
@@ -434,7 +448,11 @@ export default Component.extend(Sortable, StickyHeader, {
       return !content.includes(node) || !selectable.includes(node);
     });
 
-    this.toggleMulti([], nodesToRemove);
+    // Initial rendering and page changes with no selection must not mutate
+    // the parent's already-rendered selection count.
+    if ( nodesToRemove.length ) {
+      this.toggleMulti([], nodesToRemove);
+    }
     this.notifyPageContentChange(content);
     this.scheduleRowAnimation();
   }),

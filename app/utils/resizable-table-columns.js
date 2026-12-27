@@ -906,18 +906,20 @@ TableColumnManager.prototype.decorate = function(table, contentChanged) {
 
   if ( !state.ready || (contentChanged && !state.manual) ) {
     this.autoFit(state);
+  } else if ( !state.manual && state.listNatural && isListTable(table) ) {
+    this.autoFit(state, state.listNatural);
   } else {
     this.applyWidths(state);
   }
 };
 
-TableColumnManager.prototype.autoFit = function(state) {
+TableColumnManager.prototype.autoFit = function(state, measured) {
   if ( !state.table.offsetParent || hostAvailableWidth(state.table) <= 0 ) {
     state.ready = false;
     return;
   }
 
-  let natural = measureNaturalWidths(state.table, state.headerRow, state.widthHints);
+  let natural = measured || measureNaturalWidths(state.table, state.headerRow, state.widthHints);
 
   let available = hostAvailableWidth(state.table);
 
@@ -927,6 +929,7 @@ TableColumnManager.prototype.autoFit = function(state) {
     let style = this.window.getComputedStyle(state.table);
     let border = style.borderCollapse === 'collapse' && state.table.classList.contains('table') ?
       1 : Math.ceil(parseFloat(style.borderInlineEndWidth) || 0);
+    state.listNatural = natural;
     state.widths = fitListWidths(natural, available - border, state.profiles);
   } else {
     state.widths = state.table.classList.contains('table-fit-content') ?
@@ -1178,6 +1181,18 @@ TableColumnManager.prototype.onMutations = function(mutations) {
 };
 
 TableColumnManager.prototype.onWindowResize = function() {
+  // Reuse measured text widths for the next paint while the window is moving.
+  // Full intrinsic measurement still runs after resizing settles.
+  let lists = this.document.querySelectorAll(TABLE_SELECTOR);
+
+  Array.prototype.forEach.call(lists, (table) => {
+    let state = this.states.get(table);
+
+    if ( isListTable(table) && !(state && state.manual) ) {
+      this.schedule(table, false);
+    }
+  });
+
   this.window.clearTimeout(this.resizeTimer);
   this.resizeTimer = this.window.setTimeout(() => {
     this.scan();
