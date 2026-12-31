@@ -113,7 +113,7 @@
     "ember-truth-helpers": "5.0.0",
     "exists-sync": "file:vendor/exists-sync-compat/exists-sync-1.0.0-rc16.0.tgz",
     "express": "5.2.1",
-    "glob": "14.0.6",
+    "glob": "15.0.14",
     "http-proxy": "1.18.1",
     "identicon.js": "2.3.3",
     "inflight": "file:vendor/inflight-compat/inflight-1.1.0-rc16.0.tgz",
